@@ -1,12 +1,28 @@
 "use client";
 
-import { useState } from "react";
-import { GripVertical, Shield } from "lucide-react";
+import { Ornament } from "./Crest";
+import { useEffect, useState } from "react";
+import {
+  ScanIcon as Scan,
+  PushPinIcon as PushPin,
+  ShieldIcon as Shield,
+  SwordIcon as Sword,
+  CrownIcon as Crown,
+  TShirtIcon as Shirt,
+  BootIcon as Footprints,
+  HandIcon as Hand,
+  CircleIcon as Circle,
+  SketchLogoIcon as Gem,
+  FlaskIcon as FlaskRound,
+  RectangleIcon as RectangleHorizontal,
+  type Icon as EquipmentIcon,
+} from "@phosphor-icons/react";
 import { AttachedBuildElement, MobalyticsItem } from "@/lib/api";
 import { DRAG_MIME } from "./MobalyticsPanel";
 
 interface EquipmentPaperdollProps {
   items: MobalyticsItem[];
+  variantTabs?: React.ReactNode;
   onSelectElement: (el: AttachedBuildElement) => void;
 }
 
@@ -20,275 +36,247 @@ function makeItemElement(item: MobalyticsItem): AttachedBuildElement {
   };
 }
 
-function rarityBorder(item?: MobalyticsItem): string {
-  if (!item) return "border-[#2a232d]/80 bg-[#0d0a0f]/70";
-  if (item.is_unique) {
-    return "border-[#c96a2b] bg-gradient-to-b from-[#23140b] to-[#110a07] shadow-[inset_0_0_24px_rgba(201,106,43,0.18)] hover:border-[#f08b43]";
-  }
-  if (item.slot.startsWith("flask") || item.slot.startsWith("charm")) {
-    return "border-[#5d68b8] bg-gradient-to-b from-[#131424] to-[#0a0a12] shadow-[inset_0_0_20px_rgba(93,104,184,0.16)] hover:border-[#8592f0]";
-  }
-  return "border-[#d4b24c]/85 bg-gradient-to-b from-[#1d180e] to-[#0e0c09] shadow-[inset_0_0_24px_rgba(212,178,76,0.14)] hover:border-[#f3d46d]";
+// Coordinates in the 568 x 536 design space. Scale all slots together.
+const slots: [string, string, EquipmentIcon, number, number, number, number][] = [
+  ["mainHand", "Main hand", Sword, 12, 8, 128, 256],
+  ["helmet", "Helmet", Crown, 220, 0, 128, 128],
+  ["offHand", "Off hand", Shield, 428, 8, 128, 256],
+  ["amulet", "Amulet", Gem, 356, 128, 64, 64],
+  ["leftRing", "Left ring", Circle, 148, 200, 64, 64],
+  ["rightRing", "Right ring", Circle, 356, 200, 64, 64],
+  ["body", "Body armour", Shirt, 220, 136, 128, 192],
+  ["gloves", "Gloves", Hand, 84, 272, 128, 128],
+  ["boots", "Boots", Footprints, 356, 272, 128, 128],
+  ["belt", "Belt", RectangleHorizontal, 220, 336, 128, 64],
+  ["flask1", "Flask 1", FlaskRound, 112, 408, 64, 128],
+  ["charm1", "Charm 1", Gem, 184, 440, 64, 64],
+  ["charm2", "Charm 2", Gem, 256, 440, 64, 64],
+  ["charm3", "Charm 3", Gem, 328, 440, 64, 64],
+  ["flask2", "Flask 2", FlaskRound, 400, 408, 64, 128],
+];
+
+
+const RARITY: Record<string, { name: string }> = {
+  unique: { name: "#d0874a" },
+  rare: { name: "#e9d68a" },
+  magic: { name: "#8fb0ea" },
+  normal: { name: "#ece7df" },
+};
+
+function rarityOf(item: MobalyticsItem) {
+  const key = item.is_unique ? "unique" : (item.rarity.split(/[\s/]/)[0] || "normal").toLowerCase();
+  return RARITY[key] ?? RARITY.normal;
 }
 
-interface SlotBoxProps {
-  item?: MobalyticsItem;
-  label: string;
-  className?: string;
-  imgClass?: string;
-  onSelect: (el: AttachedBuildElement) => void;
-  onHover: (item: MobalyticsItem | null) => void;
+/** Wraps every number (+12, 1.47, 30%) so it reads like an in-game tooltip value. */
+function Rolls({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/([+-]?\d+(?:\.\d+)?%?)/).map((part, i) =>
+        i % 2 ? <span key={i} className="font-semibold text-white">{part}</span> : part)}
+    </>
+  );
 }
 
-function SlotBox({
-  item,
-  label,
-  className = "",
-  imgClass = "max-h-[82%] max-w-[82%]",
-  onSelect,
-  onHover,
-}: SlotBoxProps) {
-  const handleDragStart = (e: React.DragEvent) => {
-    if (!item) return;
-    e.dataTransfer.setData(DRAG_MIME, JSON.stringify(makeItemElement(item)));
-    e.dataTransfer.effectAllowed = "copy";
-  };
+const STAT_UNITS: Record<string, string> = { "Critical Hit Chance": "%", "Weapon Speed": "/s", "Block Chance": "%" };
+
+function ItemTooltip({ item }: { item: MobalyticsItem }) {
+  const tone = rarityOf(item);
+  const pairs: [string, string][] = [];
+  const implicits: string[] = [];
+  for (const s of item.stats) {
+    const m = s.match(/^([^:]+):\s*(.+)$/);
+    if (m) pairs.push([m[1].trim(), m[2].trim()]); else implicits.push(s);
+  }
+  const get = (k: string) => pairs.find(([l]) => l === k)?.[1];
+  const min = get("Minimum Physical Damage"), max = get("Maximum Physical Damage"), aps = get("Weapon Speed");
+  const tiles: { label: string; value: string; hero?: boolean }[] = [];
+  if (min && max) {
+    if (aps) tiles.push({ label: "Physical DPS", value: ((+min + +max) / 2 * +aps).toFixed(1), hero: true });
+    tiles.push({ label: "Physical Damage", value: `${min}–${max}` });
+  }
+  for (const [label, value] of pairs) {
+    if (/^(Minimum|Maximum) Physical Damage$/.test(label)) continue;
+    tiles.push({ label, value: value + (STAT_UNITS[label] && !value.endsWith("%") ? STAT_UNITS[label] : "") });
+  }
+  const [rarityName, base] = item.is_unique ? ["Unique", ""] : item.rarity.split(/\s*\/\s*/);
 
   return (
-    <div
-      draggable={Boolean(item)}
-      onDragStart={handleDragStart}
-      onClick={() => item && onSelect(makeItemElement(item))}
-      onMouseEnter={() => onHover(item || null)}
-      onMouseLeave={() => onHover(null)}
-      className={`group relative flex flex-col items-center justify-center rounded-sm border transition ${rarityBorder(
-        item
-      )} ${item ? "cursor-grab active:cursor-grabbing" : "opacity-55"} ${className}`}
-    >
-      {item ? (
-        <>
-          <GripVertical className="pointer-events-none absolute right-1 top-1 h-3 w-3 text-white/30 opacity-0 transition group-hover:opacity-100" />
-          {item.icon_url ? (
-            <img
-              src={item.icon_url}
-              alt={item.name}
-              className={`object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)] ${imgClass}`}
-              loading="lazy"
-            />
-          ) : (
-            <Shield className="h-7 w-7 text-[#786062]" />
-          )}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-1.5 pb-1 pt-3 text-center">
-            <div
-              className={`truncate text-[10px] font-semibold leading-tight ${
-                item.is_unique ? "text-[#f29f4b]" : "text-[#f2de9b]"
-              }`}
-            >
-              {item.name}
+    <div className="gear-tooltip relative">
+      <div className="relative flex items-center justify-center gap-4">
+        {item.icon_url && <img src={item.icon_url} alt="" className="h-14 w-14 object-contain drop-shadow-none" />}
+        <div className="text-left">
+          <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f8a84]">
+            {item.slot_label}{item.item_class && item.item_class !== item.slot_label ? ` · ${item.item_class}` : ""}
+          </p>
+          <h3 className="font-display text-2xl font-semibold tracking-wide" style={{ color: tone.name }}>{item.name}</h3>
+          <p className="text-xs" style={{ color: tone.name, opacity: 0.7 }}>{rarityName}{base ? ` · ${base}` : ""}</p>
+        </div>
+      </div>
+
+      {!!tiles.length && (
+        <dl className="relative mx-auto mt-5 flex max-w-[680px] flex-wrap justify-center gap-2">
+          {tiles.map(t => (
+            <div key={t.label} className={`min-w-[104px] rounded-lg px-3 py-2 ${t.hero ? "bg-white/[0.09]" : "bg-white/[0.04]"}`}>
+              <dt className="text-[10px] uppercase tracking-[0.14em] text-[#8f8a84]">{t.label}</dt>
+              <dd className={`tabular-nums font-semibold ${t.hero ? "text-xl" : "text-base"}`} style={t.hero ? { color: tone.name } : { color: "#f1ebe1" }}>
+                {t.value}
+              </dd>
             </div>
+          ))}
+        </dl>
+      )}
+
+      {!!implicits.length && (
+        <ul className="mx-auto mt-4 max-w-[620px] space-y-1 text-sm italic text-[#a9a39b]">
+          {implicits.map((s, i) => <li key={i}><Rolls text={s} /></li>)}
+        </ul>
+      )}
+
+      {!!item.modifiers.length && (
+        <>
+          <div aria-hidden="true" className="mx-auto mt-5 flex items-center justify-center gap-3 text-[10px] uppercase tracking-[0.24em] text-[#6f6a64]">
+            <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#3a3631]" />Modifiers<span className="h-px w-16 bg-gradient-to-l from-transparent to-[#3a3631]" />
           </div>
+          <ul className="mx-auto mt-3 max-w-[620px] space-y-1.5 text-[15px] leading-6 text-[#b9b3aa]">
+            {item.modifiers.map((mod, i) => <li key={i}><Rolls text={mod} /></li>)}
+          </ul>
         </>
-      ) : (
-        <span className="text-[10px] text-[#5e515c]">{label}</span>
+      )}
+
+      {!!item.runes?.length && (
+        <p className="mt-4 text-xs text-[#8f8a84]">
+          <span className="uppercase tracking-[0.16em]">Socketed</span> · {item.runes.join(" · ")}
+        </p>
       )}
     </div>
   );
 }
 
-export default function EquipmentPaperdoll({
-  items,
-  onSelectElement,
-}: EquipmentPaperdollProps) {
-  const [hovered, setHovered] = useState<MobalyticsItem | null>(null);
+const PIN_KEY = "poa.pinnedGearSlots";
 
-  const bySlot: Record<string, MobalyticsItem> = {};
-  for (const it of items) {
-    bySlot[it.slot] = it;
-  }
+export default function EquipmentPaperdoll({ items, onSelectElement, variantTabs }: EquipmentPaperdollProps) {
+  const [hovered, setHovered] = useState<MobalyticsItem | null>(null);
+  const [focused, setFocused] = useState(false);
+  const bySlot = new Map(items.map(item => [item.slot, item]));
+  // Pinned slots keep their stats on screen; remembered across reloads and build variants.
+  const [pinned, setPinned] = useState<string[]>([]);
+  useEffect(() => {
+    try { setPinned(JSON.parse(localStorage.getItem(PIN_KEY) || "[]")); } catch { /* ignore */ }
+  }, []);
+  const isPinned = (slot: string) => pinned.includes(slot);
+  const togglePin = (slot: string) => setPinned(prev => {
+    const next = prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot];
+    localStorage.setItem(PIN_KEY, JSON.stringify(next));
+    return next;
+  });
+  const pinnedItems = slots.map(([slot]) => slot).filter(isPinned).flatMap(slot => bySlot.get(slot) ?? []);
+  const preview = hovered && items.includes(hovered) && !isPinned(hovered.slot) ? hovered : null;
 
   return (
-    <div className="flex flex-col items-center py-4 [overflow-anchor:none]">
-      <div className="mb-3 text-xs text-[#9c8985]">
-        <span className="text-[#dfba78]">Drag</span> or <span className="text-[#dfba78]">click</span>{" "}
-        any gear piece to ask Assistant about its role, synergies, or upgrades.
-      </div>
-
-      {/* Authentic PoE 2 Character Equipment Paperdoll */}
-      <div className="w-full overflow-x-auto pb-1">
-        <div className="relative mx-auto w-fit rounded-xl border border-[#2c1517] bg-[#0b080c]/90 p-5 shadow-[0_16px_50px_rgba(0,0,0,0.75)]">
-        {/* Upper Gear Grid */}
-        <div className="grid grid-cols-[104px_52px_118px_52px_104px] grid-rows-[92px_60px_88px_50px] gap-2">
-          {/* Main Hand (col 1, rows 1-2) */}
-          <SlotBox
-            item={bySlot.mainHand}
-            label="Main Hand"
-            className="col-start-1 row-start-1 row-span-2"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-
-          {/* Helmet (col 3, row 1) */}
-          <SlotBox
-            item={bySlot.helmet}
-            label="Helmet"
-            className="col-start-3 row-start-1"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-
-          {/* Off Hand (col 5, rows 1-2) */}
-          <SlotBox
-            item={bySlot.offHand}
-            label="Off Hand"
-            className="col-start-5 row-start-1 row-span-2"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-
-          {/* Left Ring (col 2, row 2) */}
-          <SlotBox
-            item={bySlot.leftRing}
-            label="Ring"
-            className="col-start-2 row-start-2"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-
-          {/* Body Armour (col 3, rows 2-3) */}
-          <SlotBox
-            item={bySlot.body}
-            label="Body Armour"
-            className="col-start-3 row-start-2 row-span-2"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-
-          {/* Amulet (col 4, row 1 bottom-aligned) */}
-          <div className="col-start-4 row-start-1 flex items-end">
-            <SlotBox
-              item={bySlot.amulet}
-              label="Amulet"
-              className="h-[58px] w-full"
-              onSelect={onSelectElement}
-              onHover={setHovered}
-            />
-          </div>
-
-          {/* Right Ring (col 4, row 2) */}
-          <SlotBox
-            item={bySlot.rightRing}
-            label="Ring"
-            className="col-start-4 row-start-2"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-
-          {/* Gloves (col 1-2 right-aligned, row 3) */}
-          <div className="col-start-1 col-span-2 row-start-3 flex justify-end">
-            <SlotBox
-              item={bySlot.gloves}
-              label="Gloves"
-              className="h-full w-[112px]"
-              onSelect={onSelectElement}
-              onHover={setHovered}
-            />
-          </div>
-
-          {/* Boots (col 4-5 left-aligned, row 3) */}
-          <div className="col-start-4 col-span-2 row-start-3 flex justify-start">
-            <SlotBox
-              item={bySlot.boots}
-              label="Boots"
-              className="h-full w-[112px]"
-              onSelect={onSelectElement}
-              onHover={setHovered}
-            />
-          </div>
-
-          {/* Belt (col 3, row 4) */}
-          <SlotBox
-            item={bySlot.belt}
-            label="Belt"
-            className="col-start-3 row-start-4"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-        </div>
-
-        {/* Bottom Flasks & Charms Row */}
-        <div className="mt-4 flex items-end justify-center gap-2.5 border-t border-[#241316] pt-4">
-          <SlotBox
-            item={bySlot.flask1}
-            label="Flask 1"
-            className="h-[88px] w-[54px]"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-          <SlotBox
-            item={bySlot.charm1}
-            label="Charm 1"
-            className="h-[54px] w-[54px]"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-          <SlotBox
-            item={bySlot.charm2}
-            label="Charm 2"
-            className="h-[54px] w-[54px]"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-          <SlotBox
-            item={bySlot.charm3}
-            label="Charm 3"
-            className="h-[54px] w-[54px]"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-          <SlotBox
-            item={bySlot.flask2}
-            label="Flask 2"
-            className="h-[88px] w-[54px]"
-            onSelect={onSelectElement}
-            onHover={setHovered}
-          />
-        </div>
-        </div>
-      </div>
-
-      {/* Live Hover Stat Inspector Strip (fixed height prevents scroll-bottom hover jitter) */}
-      <div className="mt-3 h-[120px] w-full max-w-[560px] overflow-y-auto rounded-lg border border-[#33181a] bg-[#0e0809]/95 px-4 py-2.5 text-xs">
-        {hovered ? (
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`truncate font-display text-sm font-semibold ${
-                  hovered.is_unique ? "text-[#f29f4b]" : "text-[#e2b66d]"
-                }`}
+    <section className={`mx-auto w-full overflow-auto bg-black text-[#f5f5f7] [overflow-anchor:none] ${focused ? "fixed inset-0 z-50 flex flex-col" : "max-w-[884px]"}`}
+      onKeyDown={event => { if (event.key === "Escape") setFocused(false); }}>
+      <header className="flex items-center justify-between mx-auto w-full max-w-[884px] px-3 py-3">
+        <h2 className="font-display text-lg font-semibold tracking-wider">Equipment</h2>
+        <button type="button" aria-pressed={focused}
+          onClick={() => setFocused(!focused)}
+          className="flex items-center gap-2 rounded-md bg-[#141414] text-neutral-200 px-3 py-1.5 text-sm font-medium hover:bg-[#38383f]">
+          <Scan size={20} />{focused ? "Exit Focus" : "Focus Mode"}
+        </button>
+      </header>
+      {variantTabs && <nav aria-label="Build variants" className="mx-auto w-full max-w-[884px] px-3 py-1">{variantTabs}</nav>}
+      <div className="my-auto px-3 py-3">
+        <Ornament />
+        <div className="armoury relative mx-auto aspect-[568/536] w-full max-w-[clamp(640px,69vh,860px)]">
+          {slots.map(([slot, label, Icon, x, y, width, height]) => {
+            const item = bySlot.get(slot);
+            const title = item ? `${label} - ${item.name}` : `${label} (empty)`;
+            return (
+              <div key={slot} className="group/slot absolute"
+                style={{
+                  left: `${100*x/568}%`, top: `${100*y/536}%`,
+                  width: `${100*width/568}%`, height: `${100*height/536}%`,
+                }}
               >
-                {hovered.name}
-              </span>
-              <span className="shrink-0 rounded border border-[#3a1c1e] bg-[#160b0c] px-2 py-0.5 text-[10px] text-[#b59d9e]">
-                {hovered.slot_label} • {hovered.rarity}
-              </span>
-            </div>
-            {hovered.stats.length > 0 && (
-              <div className="mt-1 line-clamp-2 text-[11px] text-[#cfc3bc]">
-                {hovered.stats.join("  •  ")}
+                <button type="button" disabled={!item} title={title} aria-label={title}
+                  className="equipment-slot absolute inset-0 flex items-center justify-center enabled:cursor-grab enabled:active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  draggable={!!item}
+                  onDragStart={event => {
+                    if (!item) return;
+                    event.dataTransfer.setData(DRAG_MIME, JSON.stringify(makeItemElement(item)));
+                    event.dataTransfer.effectAllowed = "copy";
+                  }}
+                  onClick={() => {
+                    if (item) onSelectElement(makeItemElement(item));
+                    setFocused(false);
+                  }}
+                  onMouseEnter={() => item && setHovered(item)}
+                  onFocus={() => setHovered(item ?? null)}>
+                  {item?.icon_url ? (
+                    <img draggable={false} src={item.icon_url} alt={item.name}
+                      className="pointer-events-none h-[94%] w-[94%] object-contain" />
+                  ) : (
+                    <Icon weight="regular" className={item ? "w-1/2 h-1/2 text-white/60" : "w-1/2 h-1/2 text-white/20"} />
+                  )}
+                </button>
+                  {item && (
+                  <button type="button" aria-pressed={isPinned(slot)}
+                    title={isPinned(slot) ? `Unpin ${item.name}` : `Pin ${item.name} stats`}
+                    aria-label={isPinned(slot) ? `Unpin ${item.name}` : `Pin ${item.name} stats`}
+                    onClick={() => togglePin(slot)}
+                    className={`pin-btn absolute right-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full ${
+                      isPinned(slot) ? "is-pinned text-white" : "text-[#b4b4bf] opacity-0 group-hover/slot:opacity-100 focus-visible:opacity-100"
+                    }`}>
+                    <PushPin size={14} weight={isPinned(slot) ? "fill" : "regular"} />
+                  </button>
+                )}
               </div>
-            )}
-            {hovered.modifiers.length > 0 && (
-              <div className="mt-1 line-clamp-2 text-[11px] text-[#9ec4e6]">
-                {hovered.modifiers.slice(0, 4).join("  •  ")}
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex h-full items-center justify-center text-[#7c6a66]">
-            Hover an item to inspect its stats, or drag / click it to ask in chat.
-          </div>
-        )}
+            );
+          })}
+        </div>
+        <Ornament />
       </div>
-    </div>
+
+      <section aria-label="Gear details" className="mx-auto w-full max-w-[880px] shrink-0 px-5 pb-10 text-center">
+        {!pinnedItems.length && <div className="min-h-[380px]">
+          {preview ? (
+            <ItemTooltip item={preview} />
+          ) : (
+            <>
+              <h3 className="font-display text-base font-semibold tracking-widest text-[#ddd4c6]">Gear Details</h3>
+              <p className="mt-2 text-sm text-neutral-400">
+                Hover to inspect gear. Pin <PushPin size={13} className="inline -mt-0.5" /> an item to keep its stats on screen. Click or drag an item into chat.
+              </p>
+            </>
+          )}
+        </div>}
+        {!!pinnedItems.length && (
+          <>
+            <div aria-hidden="true" className="mx-auto mb-4 flex items-center justify-center gap-3 text-[10px] uppercase tracking-[0.24em] text-[#6f6a64]">
+              <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#3a3631]" />Pinned<span className="h-px w-16 bg-gradient-to-l from-transparent to-[#3a3631]" />
+            </div>
+            <div className="grid items-start gap-3 md:grid-cols-2">
+              {pinnedItems.map(item => (
+                <div key={item.slot} className="relative rounded-xl bg-white/[0.03] px-4 pb-5 pt-6">
+                  <button type="button" onClick={() => togglePin(item.slot)}
+                    title={`Unpin ${item.name}`} aria-label={`Unpin ${item.name}`}
+                    className="pin-btn is-pinned absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-white">
+                    <PushPin size={14} weight="fill" />
+                  </button>
+                  <ItemTooltip item={item} />
+                </div>
+              ))}
+              {/* Hovering an unpinned item previews it after the pins, so pinned cards never move. */}
+              {preview && (
+                <div className="relative rounded-xl bg-white/[0.015] px-4 pb-5 pt-6">
+                  <span className="absolute left-3 top-2 text-[10px] uppercase tracking-[0.2em] text-[#6f6a64]">Preview</span>
+                  <ItemTooltip item={preview} />
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+    </section>
   );
 }

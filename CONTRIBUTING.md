@@ -1,6 +1,6 @@
-# Contributing to Path of Assistant
+# Contributing to Path of Mastery
 
-Thanks for your interest in contributing to **Path of Assistant**! Bug fixes, PoE 2 parser improvements, UI refinements, new local CLI adapters, MCP server enhancements, and documentation updates are all welcome.
+Thanks for your interest in contributing to **Path of Mastery**! Bug fixes, PoE 2 parser improvements, UI refinements, new local CLI adapters, MCP server enhancements, and documentation updates are all welcome.
 
 ## Project Guidelines
 
@@ -12,8 +12,8 @@ Thanks for your interest in contributing to **Path of Assistant**! Bug fixes, Po
 
 1. Fork and clone the repository:
    ```bash
-   git clone https://github.com/ariftahab/path-of-assistant.git
-   cd path-of-assistant
+   git clone https://github.com/PolarisPyra/path-of-mastery.git
+   cd path-of-mastery
    ```
 
 2. Set up the Python backend:

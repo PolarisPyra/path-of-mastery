@@ -54,7 +54,7 @@ def test_hotkey_only_active_in_game_or_overlay():
     assert oa._hotkey_allowed("Path of Exile 2", "PathOfExileSteam.exe", 10, own)
     assert oa._hotkey_allowed("Path of Exile 2", "PathOfExile_x64.exe", 10, own)
     # This overlay's own window
-    assert oa._hotkey_allowed("Path of Assistant Overlay", "pythonw.exe", own, own)
+    assert oa._hotkey_allowed("Path of Mastery Overlay", "pythonw.exe", own, own)
     # A browser tab or video *about* PoE 2 is not the game
     assert not oa._hotkey_allowed("Path of Exile 2 Wiki - Google Chrome", "chrome.exe", 10, own)
     assert not oa._hotkey_allowed("Path of Exile 2 - YouTube", "msedge.exe", 11, own)

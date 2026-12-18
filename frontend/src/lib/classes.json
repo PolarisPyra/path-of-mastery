@@ -1,0 +1,340 @@
+[
+  {
+    "name": "Warrior",
+    "sigil": "/portraits/ClassButtonWarriorNormal.webp",
+    "features": [
+      {
+        "title": "Heavy Slams",
+        "text": "Hit hard. Slam your mace on the ground. Crack the earth.",
+        "icon": "/portraits/features/IconFeatureWarrior1.webp"
+      },
+      {
+        "title": "Stuns and Knockback",
+        "text": "Stun your enemies. Push them back. Knock them to the ground.",
+        "icon": "/portraits/features/IconFeatureWarrior3.webp"
+      },
+      {
+        "title": "Defences",
+        "text": "Shrug off small hits with heavy armour. Block big attacks with your shield. Use your large life pool to absorb the rest.",
+        "icon": "/portraits/features/IconFeatureWarrior2.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Titan",
+        "portrait": "/portraits/IconStrFourb_Warrior1.webp"
+      },
+      {
+        "name": "Warbringer",
+        "portrait": "/portraits/IconStrFourb_Warrior2.webp"
+      },
+      {
+        "name": "Smith of Kitava",
+        "portrait": "/portraits/IconStrFourb_Warrior3.webp"
+      }
+    ]
+  },
+  {
+    "name": "Mercenary",
+    "sigil": "/portraits/ClassButtonMercenaryNormal.webp",
+    "features": [
+      {
+        "title": "Ammunition",
+        "text": "Switch between varied crossbow ammunition. Adapt to enemy behaviour. Exploit their weaknesses.",
+        "icon": "/portraits/features/IconFeatureMercenary1.webp"
+      },
+      {
+        "title": "Elemental Rounds",
+        "text": "Use cold to freeze them. Use fire rounds to set them aflame. Unleash cascading lightning bolts.",
+        "icon": "/portraits/features/IconFeatureMercenary2.webp"
+      },
+      {
+        "title": "Versatile Range",
+        "text": "Adapt to enemy behaviour. Pick them off from afar. Destroy any that get close.",
+        "icon": "/portraits/features/IconFeatureMercenary3.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Tactician",
+        "portrait": "/portraits/IconStrDexFourb_Mercenary1.webp"
+      },
+      {
+        "name": "Witchhunter",
+        "portrait": "/portraits/IconStrDexFourb_Mercenary2.webp"
+      },
+      {
+        "name": "Gemling Legionnaire",
+        "portrait": "/portraits/IconStrDexFourb_Mercenary3.webp"
+      }
+    ]
+  },
+  {
+    "name": "Ranger",
+    "sigil": "/portraits/ClassButtonRangerNormal.webp",
+    "features": [
+      {
+        "title": "Long Range",
+        "text": "Let arrows fly from afar. Kill them before they arrive.",
+        "icon": "/portraits/features/IconFeatureRanger1.webp"
+      },
+      {
+        "title": "Agility",
+        "text": "Shoot on the move. Jump over your enemies. Leap away from danger.",
+        "icon": "/portraits/features/IconFeatureRanger2.webp"
+      },
+      {
+        "title": "Crowd Control",
+        "text": "Slow your enemies. Freeze them in place. Don't let them reach you.",
+        "icon": "/portraits/features/IconFeatureRanger3.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Deadeye",
+        "portrait": "/portraits/IconDexFour_Ranger1.webp"
+      },
+      {
+        "name": "Pathfinder",
+        "portrait": "/portraits/IconDexFour_Ranger3.webp"
+      }
+    ]
+  },
+  {
+    "name": "Huntress",
+    "sigil": "/portraits/ClassButtonHuntressNormal.webp",
+    "features": [
+      {
+        "title": "Hit and Run",
+        "text": "Close in for the kill, then cover your retreat with a hail of spears. Don't let your enemies catch you.",
+        "icon": "/portraits/features/IconFeatureHuntress1.webp"
+      },
+      {
+        "title": "Savage Attacks",
+        "text": "Blind them, bleed them, maim them. Prevail at any cost.",
+        "icon": "/portraits/features/IconFeatureHuntress2.webp"
+      },
+      {
+        "title": "Primal Fury",
+        "text": "Harness the ferocity of the wilds. Tame beasts and whip up storms.",
+        "icon": "/portraits/features/IconFeatureHuntress3.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Amazon",
+        "portrait": "/portraits/IconDexFourb_Huntress1.webp"
+      },
+      {
+        "name": "Spirit Walker",
+        "portrait": "/portraits/IconDexFourb_Huntress2.webp"
+      },
+      {
+        "name": "Ritualist",
+        "portrait": "/portraits/IconDexFourb_Huntress3.webp"
+      }
+    ]
+  },
+  {
+    "name": "Duelist",
+    "sigil": "/portraits/ClassButtonDuelistNormal.webp",
+    "features": [
+      {
+        "title": "Flowing Strikes",
+        "text": "Every swing is one part of a deadly combination. Flow with precision, and their death shall be your prize.",
+        "icon": "/portraits/features/IconFeatureDuelist1.webp"
+      },
+      {
+        "title": "Press the Advantage",
+        "text": "Keep your enemies off balance with blade and guile. Parry. Riposte. Make sure they never recover.",
+        "icon": "/portraits/features/IconFeatureDuelist2.webp"
+      },
+      {
+        "title": "Blood, Sand, and Wind",
+        "text": "Bleed them dry. Blind them with grit. Move so fast, the air becomes your weapon.",
+        "icon": "/portraits/features/IconFeatureDuelist3.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Master at Arms",
+        "portrait": "/portraits/IconStrDexFour_Duelist1.webp"
+      },
+      {
+        "name": "Knight",
+        "portrait": "/portraits/IconStrDexFour_Duelist2.webp"
+      }
+    ]
+  },
+  {
+    "name": "Monk",
+    "sigil": "/portraits/ClassButtonMonkNormal.webp",
+    "features": [
+      {
+        "title": "Quick Strikes",
+        "text": "Overwhelm them with a ceaseless flurry of blows. Don't let up.",
+        "icon": "/portraits/features/IconFeatureMonk1.webp"
+      },
+      {
+        "title": "Mobility",
+        "text": "Weave through hordes. Dodge out of danger. Close in for the kill.",
+        "icon": "/portraits/features/IconFeatureMonk2.webp"
+      },
+      {
+        "title": "Combos",
+        "text": "Build up power before unleashing devastating finishers.",
+        "icon": "/portraits/features/IconFeatureMonk3.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Martial Artist",
+        "portrait": "/portraits/IconDexIntFourb_Monk1.webp"
+      },
+      {
+        "name": "Invoker",
+        "portrait": "/portraits/IconDexIntFourb_Monk2.webp"
+      },
+      {
+        "name": "Acolyte of Chayula",
+        "portrait": "/portraits/IconDexIntFourb_Monk3.webp"
+      }
+    ]
+  },
+  {
+    "name": "Shadow",
+    "sigil": "/portraits/ClassButtonShadowNormal.webp",
+    "features": [
+      {
+        "title": "Stealth",
+        "text": "Catch your victims by surprise. Weave in and out of the shadows to strike.",
+        "icon": "/portraits/features/IconFeatureShadowStealth.webp"
+      },
+      {
+        "title": "Traps",
+        "text": "Plan the perfect kill. Lay different combinations of death and destruction at your foes' feet.",
+        "icon": "/portraits/features/IconFeatureShadowTraps.webp"
+      },
+      {
+        "title": "Darkness",
+        "text": "Fuel your assault with your enemies' own suffering. Rouse dark shades to echo your attacks.",
+        "icon": "/portraits/features/IconFeatureShadowDarkness.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Assassin",
+        "portrait": "/portraits/IconDexIntFour_Shadow1.webp"
+      },
+      {
+        "name": "Infiltrator",
+        "portrait": "/portraits/IconDexIntFour_Shadow2.webp"
+      }
+    ]
+  },
+  {
+    "name": "Druid",
+    "sigil": "/portraits/ClassButtonDruidNormal.webp",
+    "features": [
+      {
+        "title": "Shapeshifting",
+        "text": "Crush your enemies as a Bear. Tear them to pieces as a Werewolf. Incinerate them as a Wyvern.",
+        "icon": "/portraits/features/IconFeatureDruid1.webp"
+      },
+      {
+        "title": "Lasting Destruction",
+        "text": "The wrath of the earth is not easily stilled. The storming sky and fractured earth will not relent until your foes are dust.",
+        "icon": "/portraits/features/IconFeatureDruid2.webp"
+      },
+      {
+        "title": "Nature's Bounty",
+        "text": "The full might of the wilds is yours to command as you see fit. Wing and claw, fire and stone, root and vine — the choice is yours.",
+        "icon": "/portraits/features/IconFeatureDruid3.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Oracle",
+        "portrait": "/portraits/IconStrIntFourb_Druid1.webp"
+      },
+      {
+        "name": "Shaman",
+        "portrait": "/portraits/IconStrIntFourb_Druid2.webp"
+      }
+    ]
+  },
+  {
+    "name": "Witch",
+    "sigil": "/portraits/ClassButtonWitchNormal.webp",
+    "features": [
+      {
+        "title": "Minions",
+        "text": "Send forth armies of the dead. Command them to do your bidding.",
+        "icon": "/portraits/features/IconFeatureWitch1.webp"
+      },
+      {
+        "title": "Chaos Magic",
+        "text": "Let loose plague and withering afflictions. A slow but painful death.",
+        "icon": "/portraits/features/IconFeatureWitch2.webp"
+      },
+      {
+        "title": "Osteomancy",
+        "text": "Spikes of bone grow at your command. A fast and deadly magic.",
+        "icon": "/portraits/features/IconFeatureWitch3.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Infernalist",
+        "portrait": "/portraits/IconIntFour_Witch1.webp"
+      },
+      {
+        "name": "Blood Mage",
+        "portrait": "/portraits/IconIntFour_Witch2.webp"
+      },
+      {
+        "name": "Lich",
+        "portrait": "/portraits/IconIntFour_Witch3.webp"
+      },
+      {
+        "name": "Abyssal Lich",
+        "portrait": "/portraits/IconIntFour_Witch3b.webp"
+      }
+    ]
+  },
+  {
+    "name": "Sorceress",
+    "sigil": "/portraits/ClassButtonSorceressNormal.webp",
+    "features": [
+      {
+        "title": "Fire Spells",
+        "text": "Create large explosions. Set your enemies on fire. Watch them burn.",
+        "icon": "/portraits/features/IconFeatureSorceress1.webp"
+      },
+      {
+        "title": "Cold Spells",
+        "text": "Slow your enemies down. Freeze them in place. Control their movement.",
+        "icon": "/portraits/features/IconFeatureSorceress2.webp"
+      },
+      {
+        "title": "Lightning Spells",
+        "text": "Bounce lightning around your foes. Shock them for even higher damage.",
+        "icon": "/portraits/features/IconFeatureSorceress3.webp"
+      }
+    ],
+    "ascendancies": [
+      {
+        "name": "Stormweaver",
+        "portrait": "/portraits/IconIntFourb_Sorceress1.webp"
+      },
+      {
+        "name": "Chronomancer",
+        "portrait": "/portraits/IconIntFourb_Sorceress2.webp"
+      },
+      {
+        "name": "Disciple of Varashta",
+        "portrait": "/portraits/IconIntFourb_Sorceress3.webp"
+      }
+    ]
+  }
+]

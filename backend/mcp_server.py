@@ -1,4 +1,4 @@
-"""Path of Assistant (PoE 2 Oracle) — Model Context Protocol (MCP) Server.
+"""Path of Mastery (PoE 2 Oracle) — Model Context Protocol (MCP) Server.
 
 Exposes the deterministic Path of Exile 2 backend tools over MCP stdio so any
 MCP-compatible client (Antigravity, Claude Desktop, Claude Code, Cursor, Codex,

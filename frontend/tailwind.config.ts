@@ -28,8 +28,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
-        display: ["var(--font-cinzel)", "Georgia", "Cambria", "serif"],
+        sans: ["Allo", "system-ui", "-apple-system", "sans-serif"],
+        display: ["Cinzel", "Georgia", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
     },

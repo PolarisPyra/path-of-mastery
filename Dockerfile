@@ -1,4 +1,4 @@
-# Standalone Path of Assistant (PoE 2 Oracle) MCP Server container
+# Standalone Path of Mastery (PoE 2 Oracle) MCP Server container
 # Used by Glama.ai automated MCP inspection and standalone Docker MCP runs.
 FROM python:3.11-slim
 

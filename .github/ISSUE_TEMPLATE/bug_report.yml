@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in Path of Assistant (Web Workspace, PoB2 Sync, Passive Tree, DPS Parser, or MCP Server)
+description: Report a bug in Path of Mastery (Web Workspace, PoB2 Sync, Passive Tree, DPS Parser, or MCP Server)
 labels: ["bug"]
 body:
   - type: dropdown
@@ -32,7 +32,7 @@ body:
       label: Steps to Reproduce
       description: Paste any PoB2 share code, Ctrl+C item text, or command that reproduces the issue (remove any personal secrets).
       placeholder: |
-        1. Open Path of Assistant
+        1. Open Path of Mastery
         2. Import ...
         3. See error ...
   - type: textarea

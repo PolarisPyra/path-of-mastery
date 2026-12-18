@@ -11,12 +11,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Request, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
+from app import profile
 from app.agent import stream_poe2_chat
 from app.cache import cache
 from app.config import get_settings
@@ -71,6 +72,8 @@ app = FastAPI(
     version="1.4.1",
     lifespan=lifespan,
 )
+
+app.include_router(profile.router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -377,6 +380,18 @@ async def import_pob_endpoint(req: ImportPoBRequest):
         logger.exception("PoB2 import failed")
         raise HTTPException(status_code=502, detail="Could not read the PoB2 code or link.")
 
+    return save_character(build)
+
+
+@app.post("/api/profile/import")
+async def import_profile(request: Request, name: str):
+    character = (await profile.fetch(request, name)).get("character")
+    if not character:
+        raise HTTPException(404, "Character unavailable. Reload your character list.")
+    return save_character(profile.convert(character))
+
+
+def save_character(build):
     v0 = build["variants"][0] if build.get("variants") else {}
     passives = v0.get("passives") or {}
     mem = {
@@ -697,21 +712,30 @@ def _find_running_overlay_hwnd() -> int:
         user32 = ctypes.WinDLL("user32")
         user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
         user32.FindWindowW.restype = ctypes.c_void_p
-        return int(user32.FindWindowW(None, "Path of Assistant Overlay") or 0)
+        return int(user32.FindWindowW(None, "Path of Mastery Overlay") or 0)
     except Exception:
         return 0
 
 
 @app.post("/api/overlay/launch")
-async def overlay_launch_endpoint():
-    """Launch the native Windows WebView2 In-Game Overlay from the main workspace (idempotent)."""
-    if sys.platform != "win32":
-        raise HTTPException(
-            status_code=400,
-            detail="Native In-Game Overlay is currently supported on Windows.",
-        )
-
+async def overlay_launch_endpoint(request: Request):
     global _overlay_proc
+    if sys.platform == "linux":
+        binary = Path(__file__).resolve().parents[1] / "overlay-wayland"
+        if _overlay_proc is not None and _overlay_proc.poll() is None:
+            return dict(launched=False, already_running=True, message="Wayland HUD already running.")
+        try:
+            port = request.scope["server"][1]
+            _overlay_proc = subprocess.Popen([str(binary), str(port)])
+        except OSError as exc:
+            raise HTTPException(503, f"Run backend/build-wayland.sh first. {exc}") from exc
+        await asyncio.sleep(0.5)
+        if _overlay_proc.poll() is not None:
+            raise HTTPException(503, "Check the Wayland session and layer-shell support in the server log.")
+        return dict(launched=True, already_running=False, message="Wayland HUD started. Click Open to expand.")
+    if sys.platform != "win32":
+        raise HTTPException(400, "Overlay requires Windows or Linux with Wayland layer shell.")
+
     key = _overlay_drawer_key_label()
     # Boot PoB2's calc engine now so the first in-game Ctrl+C compare is instant
     pob_engine.warm_up()

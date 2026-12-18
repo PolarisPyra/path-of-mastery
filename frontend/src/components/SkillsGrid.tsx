@@ -1,6 +1,8 @@
 "use client";
 
-import { GripVertical } from "lucide-react";
+import {
+  DotsSixVerticalIcon as GripVertical,
+} from "@phosphor-icons/react";
 import { AttachedBuildElement, MobalyticsSkill } from "@/lib/api";
 import { DRAG_MIME } from "./MobalyticsPanel";
 
@@ -31,26 +33,26 @@ export default function SkillsGrid({
   return (
     <div className="space-y-4 py-3">
       {/* Support Gem Capacity Header (like Mobalytics) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#2c1517] bg-[#0e0809]/90 px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#202024] bg-[#000000]/90 px-4 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-4">
           {gemRequirements && (
             <div className="flex items-center gap-2">
-              <span className="text-[#9c8985]">Support gem requirements:</span>
+              <span className="text-[#b4b4bf]">Support gem requirements:</span>
               <span className="font-semibold text-[#e05b5b]">
                 Str {gemRequirements.str ?? 0}
               </span>
-              <span className="text-[#5a2c30]">•</span>
+              <span className="text-[#2c2c32]">•</span>
               <span className="font-semibold text-[#69c97a]">
                 Dex {gemRequirements.dex ?? 0}
               </span>
-              <span className="text-[#5a2c30]">•</span>
+              <span className="text-[#2c2c32]">•</span>
               <span className="font-semibold text-[#7b9cf5]">
                 Int {gemRequirements.int ?? 0}
               </span>
             </div>
           )}
         </div>
-        <span className="text-[11px] text-[#8c7470]">
+        <span className="text-[11px] text-[#b4b4bf]">
           Drag or click a skill card to ask in chat
         </span>
       </div>
@@ -65,51 +67,51 @@ export default function SkillsGrid({
               draggable
               onDragStart={(e) => handleDragStart(e, el)}
               onClick={() => onSelectElement(el)}
-              className="group cursor-grab rounded-lg border border-[#33181a] bg-[#110a0c]/95 transition hover:border-[#8f2929] active:cursor-grabbing"
+              className="group cursor-grab rounded-lg border border-[#202024] bg-[#09090b]/95 transition hover:border-[#38383f] active:cursor-grabbing"
             >
               {/* Active Skill Header */}
-              <div className="flex items-center gap-3 border-b border-[#261315] px-3.5 py-3">
+              <div className="flex items-center gap-3 border-b border-[#202024] px-3.5 py-3">
                 <div className="relative h-10 w-10 shrink-0">
                   {skill.icon_url && (
                     <img
                       src={skill.icon_url}
                       alt={skill.name}
-                      className="h-10 w-10 rounded border border-[#4a2023] bg-[#070506] object-contain"
+                      className="h-10 w-10 rounded border border-[#2c2c32] bg-[#000000] object-contain"
                     />
                   )}
-                  <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded bg-[#1d0f12] text-[10px] font-bold text-[#e2b66d] ring-1 ring-[#4a2023]">
+                  <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded bg-[#111113] text-[10px] font-bold text-[#ffffff] ring-1 ring-[#2c2c32]">
                     {idx + 1}
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold text-[#f3e8dc]">
+                  <div className="truncate text-sm font-semibold text-[#f5f5f7]">
                     {skill.name}
                   </div>
-                  <div className="text-[11px] text-[#9c8985]">
+                  <div className="text-[11px] text-[#b4b4bf]">
                     {skill.supports.length} {skill.supports.length === 1 ? "support gem" : "support gems"}
                   </div>
                 </div>
-                <GripVertical className="h-4 w-4 text-[#6e5557] opacity-40 group-hover:opacity-100" />
+                <GripVertical className="h-5 w-5 text-[#a9a9bd] opacity-40 group-hover:opacity-100" />
               </div>
 
               {/* Linked Support Gems */}
               <div className="space-y-2 p-3">
                 {skill.supports.length === 0 ? (
-                  <div className="py-1 text-xs text-[#6e5a57]">No linked support gems</div>
+                  <div className="py-1 text-xs text-[#2c2c32]">No linked support gems</div>
                 ) : (
                   skill.supports.map((sub) => (
                     <div
                       key={sub.name}
-                      className="flex items-center gap-2.5 text-xs text-[#dfd8cf]"
+                      className="flex items-center gap-2.5 text-xs text-[#e4e4e9]"
                     >
                       {sub.icon_url ? (
                         <img
                           src={sub.icon_url}
                           alt={sub.name}
-                          className="h-6 w-6 shrink-0 rounded-full border border-[#3a1c1e] bg-[#070506] object-contain"
+                          className="h-6 w-6 shrink-0 rounded-full border border-[#202024] bg-[#000000] object-contain"
                         />
                       ) : (
-                        <span className="h-5 w-5 shrink-0 rounded-full border border-[#3a1c1e] bg-[#190d10]" />
+                        <span className="h-5 w-5 shrink-0 rounded-full border border-[#202024] bg-[#111113]" />
                       )}
                       <span className="truncate">{sub.name}</span>
                     </div>

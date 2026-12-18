@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookmarkCheck, Plus, Save, Trash2, X } from "lucide-react";
+import {
+  BookmarkSimpleIcon as BookmarkCheck,
+  PlusIcon as Plus,
+  FloppyDiskIcon as Save,
+  TrashIcon as Trash2,
+  XIcon as X,
+} from "@phosphor-icons/react";
 import { CharacterMemory } from "@/lib/api";
 
 interface BuildMemoryModalProps {
@@ -77,87 +83,87 @@ export default function BuildMemoryModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-lg border border-[#4f2428] bg-[#0d0809] shadow-[0_24px_64px_rgba(0,0,0,0.88)]">
-        <div className="flex items-center justify-between border-b border-[#2a1618] px-5 py-4">
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-lg border border-[#2c2c32] bg-[#000000] shadow-[0_24px_64px_rgba(0,0,0,0.88)]">
+        <div className="flex items-center justify-between border-b border-[#202024] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <BookmarkCheck className="h-5 w-5 text-[#dfba78]" />
+            <BookmarkCheck className="h-6 w-6 text-[#ffffff]" />
             <div>
-              <h2 className="font-display text-base font-semibold text-[#f3e9dc]">
+              <h2 className="font-display text-base font-semibold text-[#f5f5f7]">
                 Pinned Build Memory
               </h2>
-              <p className="text-xs text-[#9c8985]">
+              <p className="text-xs text-[#b4b4bf]">
                 Auto-updated from chat, PoB2 imports, and Ctrl+C items — remembered across this session.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1.5 text-[#9c8985] transition hover:bg-[#1d1012] hover:text-[#f3e9dc]"
+            className="rounded p-1.5 text-[#b4b4bf] transition hover:bg-[#111113] hover:text-[#f5f5f7]"
             aria-label="Close"
           >
-            <X className="h-5 w-5" />
+            <X className="h-6 w-6" />
           </button>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
           <div>
-            <label className="mb-1 block text-[#b8a5a1]">Session name</label>
+            <label className="mb-1 block text-[#b4b4bf]">Session name</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded border border-[#3a1e20] bg-[#070506] px-3 py-2 text-sm text-[#f3e9dc] focus:border-[#9a2c2c] focus:outline-none"
+              className="w-full rounded border border-[#202024] bg-[#000000] px-3 py-2 text-sm text-[#f5f5f7] focus:border-[#38383f] focus:outline-none"
             />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-[#b8a5a1]">Class</label>
+              <label className="mb-1 block text-[#b4b4bf]">Class</label>
               <input
                 value={className}
                 onChange={(e) => setClassName(e.target.value)}
                 placeholder="Ranger"
-                className="w-full rounded border border-[#3a1e20] bg-[#070506] px-3 py-2 text-[#f3e9dc] focus:border-[#9a2c2c] focus:outline-none"
+                className="w-full rounded border border-[#202024] bg-[#000000] px-3 py-2 text-[#f5f5f7] focus:border-[#38383f] focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[#b8a5a1]">Ascendancy</label>
+              <label className="mb-1 block text-[#b4b4bf]">Ascendancy</label>
               <input
                 value={ascendancy}
                 onChange={(e) => setAscendancy(e.target.value)}
                 placeholder="Deadeye"
-                className="w-full rounded border border-[#3a1e20] bg-[#070506] px-3 py-2 text-[#f3e9dc] focus:border-[#9a2c2c] focus:outline-none"
+                className="w-full rounded border border-[#202024] bg-[#000000] px-3 py-2 text-[#f5f5f7] focus:border-[#38383f] focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[#b8a5a1]">Level / Stage</label>
+              <label className="mb-1 block text-[#b4b4bf]">Level / Stage</label>
               <input
                 value={stage}
                 onChange={(e) => setStage(e.target.value)}
                 placeholder="Lv 82 • T15 Maps"
-                className="w-full rounded border border-[#3a1e20] bg-[#070506] px-3 py-2 text-[#f3e9dc] focus:border-[#9a2c2c] focus:outline-none"
+                className="w-full rounded border border-[#202024] bg-[#000000] px-3 py-2 text-[#f5f5f7] focus:border-[#38383f] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-[#b8a5a1]">Main skills (comma-separated)</label>
+            <label className="mb-1 block text-[#b4b4bf]">Main skills (comma-separated)</label>
             <input
               value={skillsText}
               onChange={(e) => setSkillsText(e.target.value)}
               placeholder="Lightning Arrow, Lightning Rod, Herald of Thunder"
-              className="w-full rounded border border-[#3a1e20] bg-[#070506] px-3 py-2 text-[#f3e9dc] focus:border-[#9a2c2c] focus:outline-none"
+              className="w-full rounded border border-[#202024] bg-[#000000] px-3 py-2 text-[#f5f5f7] focus:border-[#38383f] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[#b8a5a1]">
+            <label className="mb-1.5 block text-[#b4b4bf]">
               Tracked passive nodes ({passiveNodes.length})
             </label>
             <div className="mb-2 flex flex-wrap gap-1.5">
               {passiveNodes.map((node) => (
                 <span
                   key={node}
-                  className="inline-flex items-center gap-1 rounded border border-[#5c4527]/60 bg-[#19120b] px-2 py-1 text-[#dfba78]"
+                  className="inline-flex items-center gap-1 rounded border border-[#2c2c32]/60 bg-[#111113] px-2 py-1 text-[#ffffff]"
                 >
                   {node}
                   <button
@@ -166,12 +172,12 @@ export default function BuildMemoryModal({
                     className="opacity-70 hover:opacity-100"
                     aria-label={`Remove ${node}`}
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-4 w-4" />
                   </button>
                 </span>
               ))}
               {passiveNodes.length === 0 && (
-                <span className="text-[#7c6a66]">
+                <span className="text-[#2c2c32]">
                   None yet — nodes mentioned in chat or imported from PoB2 appear here.
                 </span>
               )}
@@ -187,24 +193,24 @@ export default function BuildMemoryModal({
                   }
                 }}
                 placeholder="Add Keystone or Notable (e.g. Arcane Archery)"
-                className="flex-1 rounded border border-[#3a1e20] bg-[#070506] px-3 py-1.5 text-[#f3e9dc] focus:border-[#9a2c2c] focus:outline-none"
+                className="flex-1 rounded border border-[#202024] bg-[#000000] px-3 py-1.5 text-[#f5f5f7] focus:border-[#38383f] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleAddNode}
-                className="inline-flex items-center gap-1 rounded border border-[#4a2225] bg-[#190e10] px-3 py-1.5 text-[#dfba78] hover:border-[#9a2c2c]"
+                className="inline-flex items-center gap-1 rounded border border-[#2c2c32] bg-[#111113] px-3 py-1.5 text-[#ffffff] hover:border-[#38383f]"
               >
-                <Plus className="h-3.5 w-3.5" /> Add
+                <Plus className="h-5 w-5" /> Add
               </button>
             </div>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[#b8a5a1]">
+            <label className="mb-1.5 block text-[#b4b4bf]">
               Tracked items ({items.length})
             </label>
             {items.length === 0 ? (
-              <div className="rounded border border-[#2c1618] bg-[#090607] p-3 text-[#7c6a66]">
+              <div className="rounded border border-[#202024] bg-[#000000] p-3 text-[#2c2c32]">
                 No items yet — paste an item with Ctrl+C in chat to save it automatically.
               </div>
             ) : (
@@ -212,17 +218,17 @@ export default function BuildMemoryModal({
                 {items.map((item, idx) => (
                   <div
                     key={`${item.name}-${idx}`}
-                    className="flex items-start justify-between gap-2 rounded border border-[#331a1c] bg-[#120a0b] p-2.5"
+                    className="flex items-start justify-between gap-2 rounded border border-[#202024] bg-[#09090b] p-2.5"
                   >
                     <div className="min-w-0">
-                      <div className="truncate font-semibold text-[#dfba78]">
+                      <div className="truncate font-semibold text-[#ffffff]">
                         {item.name || item.base_type}
                       </div>
-                      <div className="text-[11px] text-[#9e8c88]">
+                      <div className="text-[11px] text-[#b4b4bf]">
                         {item.rarity} {item.base_type}
                       </div>
                       {item.dps && (
-                        <div className="mt-1 font-mono text-[11px] text-[#e6ddd4]">
+                        <div className="mt-1 font-mono text-[11px] text-[#e4e4e9]">
                           DPS: {item.dps.total_dps} (p:{item.dps.physical_dps} / e:{item.dps.elemental_dps})
                         </div>
                       )}
@@ -230,10 +236,10 @@ export default function BuildMemoryModal({
                     <button
                       type="button"
                       onClick={() => setItems(items.filter((_, i) => i !== idx))}
-                      className="rounded p-1 text-[#8c7470] hover:bg-[#240e10] hover:text-[#f2a7a7]"
+                      className="rounded p-1 text-[#b4b4bf] hover:bg-[#202024] hover:text-[#f2a7a7]"
                       title="Remove item from memory"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-5 w-5" />
                     </button>
                   </div>
                 ))}
@@ -242,7 +248,7 @@ export default function BuildMemoryModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-[#b8a5a1]">
+            <label className="mb-1 block text-[#b4b4bf]">
               Build notes (resistances, Spirit, upgrade goals)
             </label>
             <textarea
@@ -250,16 +256,16 @@ export default function BuildMemoryModal({
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
               placeholder="e.g. 75% Ele Res, 120 Spirit, looking for a higher-DPS Dualstring Bow..."
-              className="w-full rounded border border-[#3a1e20] bg-[#070506] p-2.5 text-[#f3e9dc] placeholder:text-[#695552] focus:border-[#9a2c2c] focus:outline-none"
+              className="w-full rounded border border-[#202024] bg-[#000000] p-2.5 text-[#f5f5f7] placeholder:text-[#2c2c32] focus:border-[#38383f] focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-[#2a1618] px-5 py-3.5">
+        <div className="flex items-center justify-end gap-2.5 border-t border-[#202024] px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded border border-[#3a1e20] bg-[#130a0b] px-3.5 py-2 text-xs text-[#d1c5be] hover:border-[#7a2a2e]"
+            className="rounded border border-[#202024] bg-[#09090b] px-3.5 py-2 text-xs text-[#e4e4e9] hover:border-[#2c2c32]"
           >
             Cancel
           </button>
@@ -267,9 +273,9 @@ export default function BuildMemoryModal({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded bg-gradient-to-r from-[#8f2626] to-[#b53535] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_14px_rgba(181,53,53,0.3)] hover:brightness-110 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded bg-[#f5f5f7] px-4 py-2 text-xs font-semibold text-black shadow-[0_0_14px_rgba(181,53,53,0.3)] hover:brightness-110 disabled:opacity-50"
           >
-            <Save className="h-3.5 w-3.5" />
+            <Save className="h-5 w-5" />
             {saving ? "Saving..." : "Save memory"}
           </button>
         </div>

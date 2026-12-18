@@ -1,19 +1,11 @@
 import type { Metadata } from "next";
-import { Cinzel, Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
+import "@fontsource/allo/400.css";
+import "@fontsource/allo/500.css";
+import "@fontsource/allo/600.css";
+import "@fontsource/allo/700.css";
+import "@fontsource/cinzel/600.css";
 import "./globals.css";
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cinzel",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -22,7 +14,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PoE 2 Assistant — Build & Mechanics Workspace",
+  title: "Path of Mastery — PoE 2 Build Workspace",
   description:
     "Local-first Path of Exile 2 build workspace with PoB2 & Mobalytics import, interactive passive tree, deterministic item DPS parser, and live wiki grounding.",
 };
@@ -35,9 +27,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${cinzel.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${jetbrainsMono.variable}`}
     >
-      <body className="bg-[#060506] font-sans text-[#e6dfd7] antialiased selection:bg-[#9a2c2c]/40 selection:text-[#f7ead9]">
+      <body className="bg-[#000000] font-sans text-[#e4e4e9] antialiased selection:bg-[#38383f]/40 selection:text-[#f5f5f7]">
         {children}
       </body>
     </html>

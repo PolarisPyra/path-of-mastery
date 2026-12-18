@@ -1,4 +1,4 @@
-"""Path of Assistant — ToS-Safe Windows In-Game Overlay Runner (WebView2).
+"""Path of Mastery — ToS-Safe Windows In-Game Overlay Runner (WebView2).
 
 100% Terms-of-Service compliant:
 - Never modifies Path of Exile 2 game files
@@ -96,7 +96,7 @@ VK_C = 0x43
 
 CF_UNICODETEXT = 13
 
-OVERLAY_TITLE = "Path of Assistant Overlay"
+OVERLAY_TITLE = "Path of Mastery Overlay"
 
 MODE_GEOMETRY: dict[str, tuple[int, int]] = {
     "mini": (340, 38),
@@ -395,10 +395,10 @@ def _ensure_backend_running(port: int) -> subprocess.Popen[bytes] | None:
     """Start local FastAPI server if not already listening on 127.0.0.1:<port> with overlay support."""
     overlay_state_url = f"http://127.0.0.1:{port}/api/overlay/state"
     if _http_get_json(overlay_state_url, timeout=1.5):
-        logger.info("Reusing existing Path of Assistant server on port %d.", port)
+        logger.info("Reusing existing Path of Mastery server on port %d.", port)
         return None
 
-    logger.info("Starting local Path of Assistant server on port %d...", port)
+    logger.info("Starting local Path of Mastery server on port %d...", port)
     creation_flags = 0x08000000 if IS_WINDOWS else 0  # CREATE_NO_WINDOW
     python_exe = sys.executable
     if IS_WINDOWS and python_exe.lower().endswith("pythonw.exe"):
@@ -1054,7 +1054,7 @@ class OverlayBridge:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Path of Assistant — ToS-Safe PoE 2 In-Game Overlay")
+    parser = argparse.ArgumentParser(description="Path of Mastery — ToS-Safe PoE 2 In-Game Overlay")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8765")))
     parser.add_argument("--mode", choices=tuple(MODE_GEOMETRY.keys()), default="mini")
     parser.add_argument("--debug", action="store_true", help="Enable WebView2 developer tools")

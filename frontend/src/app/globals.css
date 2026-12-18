@@ -5,16 +5,17 @@
 @layer base {
   html,
   body {
+    color-scheme: dark;
     height: 100%;
-    background-color: #060506;
-    color: #e6dfd7;
+    background-color: #000000;
+    color: #e4e4e9;
   }
 
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
   textarea:focus-visible {
-    outline: 1.5px solid #dfba78;
+    outline: 1.5px solid #ffffff;
     outline-offset: 1px;
   }
 
@@ -23,28 +24,24 @@
     height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: #090607;
+    background: #000000;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2e181a;
+    background: #202024;
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #4e2428;
+    background: #2c2c32;
   }
 }
 
-.vaal-bg {
-  background:
-    radial-gradient(ellipse 68% 30% at 50% 0%, rgba(138, 30, 30, 0.19) 0%, transparent 72%),
-    linear-gradient(180deg, #0b0809 0%, #060506 100%);
-}
+.workspace-bg { background: #000000; }
 
 .poe-markdown h1,
 .poe-markdown h2,
 .poe-markdown h3 {
-  font-family: var(--font-cinzel), Georgia, "Palatino Linotype", serif;
-  color: #dfba78;
+  font-family: Allo, sans-serif;
+  color: #ffffff;
   font-weight: 600;
   letter-spacing: 0.01em;
   margin-top: 1.2rem;
@@ -56,7 +53,7 @@
 }
 .poe-markdown h2 {
   font-size: 1.06rem;
-  border-bottom: 1px solid rgba(154, 44, 44, 0.32);
+  border-bottom: 1px solid #202024;
   padding-bottom: 0.25rem;
 }
 .poe-markdown h3 {
@@ -66,7 +63,7 @@
 .poe-markdown p {
   margin-bottom: 0.65rem;
   line-height: 1.68;
-  color: #e2dad1;
+  color: #e4e4e9;
 }
 
 .poe-markdown ul,
@@ -85,11 +82,11 @@
 .poe-markdown li {
   margin-bottom: 0.32rem;
   line-height: 1.62;
-  color: #e2dad1;
+  color: #e4e4e9;
 }
 
 .poe-markdown strong {
-  color: #f6ead9;
+  color: #f5f5f7;
   font-weight: 600;
 }
 
@@ -103,33 +100,33 @@
 }
 
 .poe-markdown th {
-  background-color: #140b0c;
-  color: #dfba78;
+  background-color: #09090b;
+  color: #ffffff;
   text-align: left;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #351b1e;
+  border: 1px solid #202024;
   font-weight: 600;
 }
 
 .poe-markdown td {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #2b1618;
-  color: #dcd3ca;
-  background-color: #0d0809;
+  border: 1px solid #202024;
+  color: #e4e4e9;
+  background-color: #000000;
 }
 
 .poe-markdown code {
-  background-color: #160c0d;
-  border: 1px solid #3c1e21;
-  color: #e8c78b;
+  background-color: #09090b;
+  border: 1px solid #202024;
+  color: #e4e4e9;
   padding: 0.1rem 0.35rem;
   border-radius: 0.25rem;
   font-size: 0.85em;
 }
 
 .poe-markdown pre {
-  background-color: #0d0809;
-  border: 1px solid #351b1e;
+  background-color: #000000;
+  border: 1px solid #202024;
   border-radius: 0.5rem;
   padding: 0.85rem;
   overflow-x: auto;
@@ -140,17 +137,17 @@
   background: transparent;
   border: none;
   padding: 0;
-  color: #e6ddd4;
+  color: #e4e4e9;
 }
 
 .poe-markdown a {
-  color: #dfba78;
+  color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .poe-markdown a:hover {
-  color: #f4d89f;
+  color: #f5f5f7;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -161,3 +158,126 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Flat workspace controls. Keep keyboard focus and drag feedback visible. */
+.workspace-bg :is(button, a.inline-flex) {
+  border: 0;
+  text-decoration: none;
+  box-shadow: none;
+}
+.workspace-bg button:not(.equipment-slot):not(.rounded-full) {
+  border-radius: 8px;
+}
+.workspace-bg button:enabled:hover {
+  background-color: #2c2c32;
+  color: white;
+}
+.workspace-bg button.bg-\[\#ffffff\]:enabled:hover {
+  background-color: #e6e6e6;
+  color: #14141e;
+}
+.workspace-bg .equipment-slot:disabled {
+  background-color: #080808;
+}
+.workspace-bg .equipment-slot:enabled:hover,
+.workspace-bg .equipment-slot:focus-visible {
+  background-color: #1b1b1b;
+}
+.workspace-bg aside {
+  background-color: #000000;
+}
+.workspace-bg aside button:not(:disabled):focus-visible {
+  outline: 2px solid #ffffff;
+}
+.workspace-bg :is(button, img, section, dialog, [class*="shadow-"]) {
+  box-shadow: none;
+}
+
+/* Fine pewter engraving over the black equipment canvas. */
+.ornament {
+  display: flex;
+  align-items: center;
+  margin: clamp(20px, 2.5vh, 36px) auto;
+  max-width: clamp(640px, 69vh, 860px);
+  color: #756d61;
+}
+.ornament::before, .ornament::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, transparent, currentColor);
+}
+.ornament::after { transform: scaleX(-1); }
+.workspace-bg .equipment-slot {
+  border-radius: 3px;
+  background-color: #101010;
+  transition: background-color 220ms ease-out;
+}
+.armoury .equipment-slot img {
+  transition: filter 220ms ease-out;
+}
+.armoury .equipment-slot:enabled:hover img {
+  filter: brightness(1.12);
+}
+.armoury .equipment-slot::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  --etch: linear-gradient(#ede8df, #ede8df);
+  background:
+    var(--etch) left top, var(--etch) right top,
+    var(--etch) left bottom, var(--etch) right bottom,
+    var(--etch) left top, var(--etch) right top,
+    var(--etch) left bottom, var(--etch) right bottom;
+  background-size: 9px 1px, 9px 1px, 9px 1px, 9px 1px,
+                   1px 9px, 1px 9px, 1px 9px, 1px 9px;
+  background-repeat: no-repeat;
+  opacity: .3;
+  transition: opacity 220ms ease-out;
+}
+.armoury .equipment-slot:is(:hover, :focus-visible):enabled::after {
+  opacity: .9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-bg .equipment-slot,
+  .armoury .equipment-slot img,
+  .armoury .equipment-slot::after { transition: none; }
+}
+
+.workspace-bg .journal button:enabled:hover {
+  background-color: transparent;
+  color: #fff;
+}
+.workspace-bg .journal button.journal-new:enabled:hover {
+  background-color: #26231f;
+}
+.character-select .class-sigil img {
+  opacity: .45;
+  filter: grayscale(.6);
+  transition: opacity 200ms ease-out, filter 200ms ease-out, transform 200ms ease-out;
+}
+.character-select .class-sigil span { color: #6f6a64; transition: color 200ms ease-out; }
+.character-select .class-sigil:hover img { opacity: .8; filter: none; }
+.character-select .class-sigil:hover span { color: #cfc9c1; }
+.character-select .class-sigil.is-active img { opacity: 1; filter: none; transform: scale(1.12); }
+.character-select .class-sigil.is-active span { color: #fff; }
+.workspace-bg .character-select .class-sigil:enabled:hover { background-color: transparent; }
+.character-select .asc-card { background: #0c0c0c; transition: background-color 200ms ease-out; }
+.workspace-bg .character-select .asc-card:enabled:hover { background: #161616; }
+.workspace-bg .character-select .asc-card.is-active { background: #1f1f1f; color: #fff; }
+.character-select .asc-card img { opacity: .7; transition: opacity 200ms ease-out; }
+.character-select .asc-card:hover img, .character-select .asc-card.is-active img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .character-select * { transition: none !important; }
+}
+.journal .ornament { margin: 16px 14px 10px; }
+.journal .ornament svg { width: 68px; height: 18px; }
+.journal-entry,
+.journal-entry:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Pin toggle on equipment slots. */
+.workspace-bg .pin-btn { background: rgba(0,0,0,0.72); transition: opacity 150ms ease-out, color 150ms ease-out; }
+.workspace-bg .pin-btn:enabled:hover { background: rgba(0,0,0,0.85); color: #fff; }

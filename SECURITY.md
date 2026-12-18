@@ -11,7 +11,7 @@ Security fixes are applied to the latest release and the `main` branch.
 
 ## Scope & Safety Model
 
-Path of Assistant is designed to run **locally** (`127.0.0.1`) on the user's machine:
+Path of Mastery is designed to run **locally** (`127.0.0.1`) on the user's machine:
 
 - It does **not** hook into the Path of Exile 2 client, modify game files, or read game memory.
 - It invokes the local AI CLI configured by the user (`CLI_PROVIDER`) or serves deterministic PoE 2 tools locally over MCP `stdio`.
@@ -23,7 +23,7 @@ If you discover a security vulnerability (such as command injection in a CLI ada
 
 1. **Please do not open a public GitHub issue.**
 2. Use GitHub's private vulnerability reporting on this repository:  
-   **Security tab → Advisories → Report a vulnerability** (`https://github.com/ariftahab/path-of-assistant/security/advisories/new`).
+   **Security tab → Advisories → Report a vulnerability** (`https://github.com/PolarisPyra/path-of-mastery/security/advisories/new`).
 3. Include:
    - Affected file(s) or endpoint(s)
    - Steps to reproduce or proof of concept

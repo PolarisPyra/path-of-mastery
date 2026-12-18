@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Crosshair, Loader2, Minus, Plus } from "lucide-react";
+import {
+  CrosshairIcon as Crosshair,
+  SpinnerGapIcon as Loader2,
+  MinusIcon as Minus,
+  PlusIcon as Plus,
+} from "@phosphor-icons/react";
 import {
   AttachedBuildElement,
   TreeLayoutData,
@@ -78,7 +83,7 @@ export default function PassiveTreeCanvas({
     }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#040406";
+    ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, width, height);
 
     const { x: cx, y: cy, scale } = camRef.current;
@@ -155,7 +160,7 @@ export default function PassiveTreeCanvas({
         ctx.fillStyle = n.t === "keystone" ? "#ffdf85" : "#f0c665";
         ctx.fill();
         ctx.lineWidth = 1.2;
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = "#f5f5f7";
         ctx.stroke();
       } else if (n.t === "keystone") {
         ctx.fillStyle = "#4d3519";
@@ -300,11 +305,11 @@ export default function PassiveTreeCanvas({
   return (
     <div
       ref={containerRef}
-      className="relative h-[540px] w-full overflow-hidden rounded-xl border border-[#2c1517] bg-[#040406]"
+      className="relative h-[540px] w-full overflow-hidden rounded-xl border border-[#2c1517] bg-[#000000]"
     >
       {loading && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-black/70 text-xs text-[#dfba78]">
-          <Loader2 className="h-4 w-4 animate-spin" />
+        <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-black/70 text-xs text-[#ffffff]">
+          <Loader2 className="h-5 w-5 animate-spin" />
           Loading PoE 2 Passive Tree (v1.0)...
         </div>
       )}
@@ -313,24 +318,24 @@ export default function PassiveTreeCanvas({
       <div className="absolute left-3.5 top-3.5 z-10 flex flex-col gap-1.5">
         <button
           onClick={() => zoomBy(1.28)}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#3a1e20] bg-[#160d10]/90 text-[#f3e9dc] transition hover:border-[#dfba78]"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#202024] bg-[#09090b]/90 text-[#f5f5f7] transition hover:border-[#ffffff]"
           title="Zoom in"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-5 w-5" />
         </button>
         <button
           onClick={() => zoomBy(0.78)}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#3a1e20] bg-[#160d10]/90 text-[#f3e9dc] transition hover:border-[#dfba78]"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#202024] bg-[#09090b]/90 text-[#f5f5f7] transition hover:border-[#ffffff]"
           title="Zoom out"
         >
-          <Minus className="h-4 w-4" />
+          <Minus className="h-5 w-5" />
         </button>
         <button
           onClick={centerOnBuild}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#3a1e20] bg-[#160d10]/90 text-[#dfba78] transition hover:border-[#dfba78]"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#202024] bg-[#09090b]/90 text-[#ffffff] transition hover:border-[#ffffff]"
           title="Center on build path"
         >
-          <Crosshair className="h-4 w-4" />
+          <Crosshair className="h-5 w-5" />
         </button>
       </div>
 

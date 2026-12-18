@@ -2,32 +2,32 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  BookOpen,
-  BookmarkCheck,
-  ChevronDown,
-  ChevronRight,
-  ClipboardPaste,
-  ExternalLink,
-  FolderKanban,
-  ImagePlus,
-  Layers,
-  Link2,
-  Loader2,
-  Maximize2,
-  MessageSquare,
-  Minimize2,
-  Network,
-  PanelLeft,
-  Plus,
-  RefreshCw,
-  Send,
-  Shield,
-  Sparkles,
-  Square,
-  Swords,
-  Trash2,
-  X,
-} from "lucide-react";
+  BookOpenIcon as BookOpen,
+  BookmarkSimpleIcon as BookmarkCheck,
+  CaretDownIcon as ChevronDown,
+  CaretRightIcon as ChevronRight,
+  ClipboardTextIcon as ClipboardPaste,
+  ArrowSquareOutIcon as ExternalLink,
+  ImageSquareIcon as ImagePlus,
+  StackIcon as Layers,
+  LinkSimpleIcon as Link2,
+  SpinnerGapIcon as Loader2,
+  ArrowsOutIcon as Maximize2,
+  ArrowsInIcon as Minimize2,
+  NetworkIcon as Network,
+  SidebarIcon as PanelLeft,
+  PlusIcon as Plus,
+  ArrowsClockwiseIcon as RefreshCw,
+  PaperPlaneTiltIcon as Send,
+  ShieldIcon as Shield,
+  SparkleIcon as Sparkles,
+  SquareIcon as Square,
+  SwordIcon as Swords,
+  TrashIcon as Trash2,
+  XIcon as X,
+  UserIcon,
+  ChatCircleDotsIcon,
+} from "@phosphor-icons/react";
 import {
   AttachedBuildElement,
   CharacterMemory,
@@ -50,6 +50,9 @@ import {
   updateSession,
 } from "@/lib/api";
 import BuildMemoryModal from "./BuildMemoryModal";
+import { CharacterArt, Crest, Ornament, resolveCharacter } from "./Crest";
+import { CharacterSelect, type NewCharacter } from "./CharacterSelect";
+import CharacterImport from "./CharacterImport";
 import EquipmentPaperdoll from "./EquipmentPaperdoll";
 import ItemPasteModal from "./ItemPasteModal";
 import MarkdownRenderer from "./MarkdownRenderer";
@@ -83,12 +86,12 @@ const EMPTY_MEMORY: CharacterMemory = {
 
 function domainBadgeClass(domain: string): string {
   if (domain.includes("mobalytics")) {
-    return "border-[#6b2f5c]/50 bg-[#23101f] text-[#e0a8d4]";
+    return "border-[#2c2c32]/50 bg-[#111113] text-[#e0a8d4]";
   }
   if (domain.includes("poe2db")) {
     return "border-[#385470]/50 bg-[#101821] text-[#9cc4e4]";
   }
-  return "border-[#5c4324]/60 bg-[#19120b] text-[#e2b66d]";
+  return "border-[#2c2c32]/60 bg-[#111113] text-[#ffffff]";
 }
 
 function summarizeMemory(mem?: CharacterMemory): string {
@@ -186,17 +189,17 @@ function rarityTheme(rarity?: string): {
   if (r === "unique") {
     return {
       border: "border-[#9c5221]/80",
-      bg: "bg-[#1a0f09]",
+      bg: "bg-[#111113]",
       title: "text-[#e99552]",
-      badge: "border-[#9c5221]/50 bg-[#2a150b] text-[#e99552]",
+      badge: "border-[#9c5221]/50 bg-[#202024] text-[#e99552]",
     };
   }
   if (r === "rare") {
     return {
       border: "border-[#8a6a2e]/80",
-      bg: "bg-[#171209]",
-      title: "text-[#f3dca4]",
-      badge: "border-[#7a5828]/50 bg-[#241b0c] text-[#dfba78]",
+      bg: "bg-[#111113]",
+      title: "text-[#f5f5f7]",
+      badge: "border-[#2c2c32]/50 bg-[#202024] text-[#ffffff]",
     };
   }
   if (r === "magic") {
@@ -208,10 +211,10 @@ function rarityTheme(rarity?: string): {
     };
   }
   return {
-    border: "border-[#543a33]/80",
-    bg: "bg-[#140d0c]",
-    title: "text-[#ebe2d8]",
-    badge: "border-[#4a312c]/60 bg-[#1e1312] text-[#c7b8b2]",
+    border: "border-[#2c2c32]/80",
+    bg: "bg-[#09090b]",
+    title: "text-[#e4e4e9]",
+    badge: "border-[#2c2c32]/60 bg-[#111113] text-[#b4b4bf]",
   };
 }
 
@@ -240,7 +243,20 @@ function formatPastedItemStatBadge(parsed?: ParsedPoEItem): string | null {
 const MIN_CHAT_WIDTH = 340;
 const ABSOLUTE_MAX_CHAT_WIDTH = 720;
 const MIN_BUILD_STAGE_WIDTH = 480;
-const SIDEBAR_WIDTH = 240;
+const SIDEBAR_WIDTH = 288;
+
+/** "[1.0] Cyclone / Charged Slash - Master At Arms Duelist Build - ..." -> "Cyclone / Charged Slash" */
+/** "<build> — Chat 1" -> the character/build name; later chats keep "Chat N". */
+function sessionLabel(title: string, envTitle: string, isCreated = false) {
+  if (!title.startsWith(`${envTitle} — `)) return title;
+  const rest = title.slice(envTitle.length + 3);
+  return !isCreated && /^Chat 1$/i.test(rest) ? cleanEnvTitle(envTitle) : rest;
+}
+
+function cleanEnvTitle(title: string) {
+  const t = title.replace(/^\s*\[[^\]]*\]\s*/, "").split(/\s+[-–|]\s+/)[0].trim();
+  return t || title;
+}
 const RESIZE_HANDLE_WIDTH = 6;
 
 function computeMaxChatWidth(sidebarOpen: boolean): number {
@@ -302,6 +318,7 @@ export default function ChatInterface() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [memoryModalOpen, setMemoryModalOpen] = useState(false);
+  const [characterSelectOpen, setCharacterSelectOpen] = useState(false);
   const [attachedElements, setAttachedElements] = useState<AttachedBuildElement[]>([]);
   const [attachedImages, setAttachedImages] = useState<string[]>([]);
   const [imageNotice, setImageNotice] = useState<string | null>(null);
@@ -432,8 +449,14 @@ export default function ChatInterface() {
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.max(40, el.scrollHeight)}px`;
+    const resize = () => {
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    if (el.parentElement) observer.observe(el.parentElement);
+    return () => observer.disconnect();
   }, [input]);
 
   const loadSession = async (sid: string) => {
@@ -501,6 +524,38 @@ export default function ChatInterface() {
     } catch {
       setActiveSessionId(null);
       setMessages([]);
+    }
+  };
+
+  const handleCreateCharacter = async (c: NewCharacter) => {
+    setCharacterSelectOpen(false);
+    const envKey = `character:${c.className.toLowerCase()}:${Date.now().toString(36)}`;
+    if (isStreaming) handleStop();
+    try {
+      const created = await createSession(
+        `${c.name} — Chat 1`,
+        { class_name: c.className, ascendancy: c.ascendancy },
+        envKey,
+        c.name
+      );
+      setSessions((prev) => [created, ...prev]);
+      setActiveSessionId(created.id);
+      setActiveEnvKey(created.env_key || envKey);
+      setActiveEnvTitle(created.env_title || c.name);
+      setActiveTitle(created.title);
+      setActiveMemory(created.character_memory || EMPTY_MEMORY);
+      setLoadedBuild(null);
+      setBuildStageOpen(false);
+      setMobaUrl("");
+      setActiveVariantIdx(0);
+      setAttachedElements([]);
+      setAttachedImages([]);
+      setImageNotice(null);
+      setMessages([]);
+      setVisibleCount(MESSAGE_WINDOW_SIZE);
+      setInput("");
+    } catch {
+      setImageNotice("Could not create the character. Is the backend running?");
     }
   };
 
@@ -610,17 +665,8 @@ export default function ChatInterface() {
     }
   };
 
-  const handleLoadMobalytics = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const clean = mobaUrl.trim();
-    if (!clean || mobaLoading) return;
-    setMobaLoading(true);
+  const applyImportedBuild = (parsed: MobalyticsBuild) => {
     setMobaError(null);
-    try {
-      const isMobalytics = clean.toLowerCase().includes("mobalytics.gg");
-      const parsed = isMobalytics
-        ? await parseMobalyticsBuild(clean, activeSessionId)
-        : await importPoB2Build(clean, activeSessionId);
       setLoadedBuild(parsed);
       setBuildStageOpen(true);
       setActiveVariantIdx(0);
@@ -645,6 +691,20 @@ export default function ChatInterface() {
         );
         setSessions((prev) => [s, ...prev.filter((item) => item.id !== s.id)]);
       }
+  };
+
+  const handleLoadMobalytics = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const clean = mobaUrl.trim();
+    if (!clean || mobaLoading) return;
+    setMobaLoading(true);
+    setMobaError(null);
+    try {
+      const isMobalytics = clean.toLowerCase().includes("mobalytics.gg");
+      const parsed = isMobalytics
+        ? await parseMobalyticsBuild(clean, activeSessionId)
+        : await importPoB2Build(clean, activeSessionId);
+      applyImportedBuild(parsed);
     } catch (err) {
       setMobaError(err instanceof Error ? err.message : "Could not import build.");
     } finally {
@@ -1015,48 +1075,71 @@ export default function ChatInterface() {
     loadedBuild?.variants?.[activeVariantIdx] || loadedBuild?.variants?.[0] || null;
   const isWideChat = chatWidth >= Math.min(540, computeMaxChatWidth(sidebarOpen) - 20);
 
+  const variantTabs = loadedBuild && loadedBuild.variants.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-1">
+                    {loadedBuild.variants.map((v, idx) => (
+                      <button
+                        key={v.id}
+                        aria-pressed={idx === activeVariantIdx}
+                        onClick={() => setActiveVariantIdx(idx)}
+                        className={`relative rounded-md px-3 py-1.5 text-sm font-medium transition ${
+                          idx === activeVariantIdx
+                            ? "bg-neutral-800 text-white"
+                            : "text-neutral-400 hover:text-white"
+                        }`}
+                      >
+                        {v.title}
+                      </button>
+                    ))}
+                  </div>
+                );
+
   return (
-    <div className="vaal-bg flex h-screen overflow-hidden">
+    <div className="workspace-bg flex h-screen overflow-hidden">
+      <CharacterSelect
+        open={characterSelectOpen}
+        onClose={() => setCharacterSelectOpen(false)}
+        onCreate={handleCreateCharacter}
+      />
       {/* Left Environments & Sessions Sidebar */}
       {sidebarOpen && (
-        <aside className="flex w-60 shrink-0 flex-col border-r border-[#2a1618] bg-[#080506]/95">
-          <div className="flex items-center justify-between border-b border-[#2a1618] px-3 py-3">
-            <div className="flex items-center gap-1.5">
-              <FolderKanban className="h-3.5 w-3.5 text-[#dfba78]" />
-              <span className="font-display text-xs font-semibold text-[#dfba78]">
-                Environments
-              </span>
-            </div>
+        <aside className="journal flex w-72 shrink-0 flex-col border-r border-[#282521] bg-black">
+          <div className="flex flex-col items-center gap-2 px-3 pt-5">
+            <UserIcon aria-hidden="true" weight="light" className="h-9 w-9 text-[#ede8e1]" />
+            <h2 className="font-display text-base font-semibold tracking-widest text-[#ede8e1]">Characters</h2>
+          </div>
+          <Ornament />
+          <div className="px-4 py-2">
             <button
-              onClick={() => handleNewSessionInEnv("general", "General")}
-              className="inline-flex items-center gap-1 rounded border border-[#4a2225] bg-[#190e10] px-2 py-1 text-[11px] font-medium text-[#f3e9dc] transition hover:border-[#9a2c2c]"
-              title="Start a new chat in General"
+              onClick={() => setCharacterSelectOpen(true)}
+              className="journal-new flex w-full items-center justify-center gap-2 rounded bg-[#161513] py-2 transition-colors hover:bg-[#26231f] font-display text-xs font-semibold tracking-wider text-[#ede8e1]"
+              title="Create a new character"
             >
-              <Plus className="h-3 w-3" />
-              New chat
+              <Plus className="h-4 w-4" />
+              New character
             </button>
           </div>
 
           <div className="flex-1 space-y-2.5 overflow-y-auto p-2">
             {envGroups.length === 0 ? (
-              <div className="px-2 py-6 text-center text-xs text-[#7c6a66]">
+              <div className="px-2 py-6 text-center text-xs text-neutral-400">
                 No sessions yet. Import a PoB2 or Mobalytics build above, or start chatting.
               </div>
             ) : (
               envGroups.map((group) => {
                 const isCollapsed = Boolean(collapsedEnvs[group.envKey]);
                 const isActiveEnv = group.envKey === activeEnvKey;
+                const groupMemory = isActiveEnv ? activeMemory : group.sessions[0]?.character_memory;
+                const groupChar = group.isBuildEnv ? resolveCharacter(groupMemory, group.envTitle) : undefined;
+                // Characters made in the class picker are named by the user; imported builds are grouped under their class.
+                const isCreated = group.envKey.startsWith("character:");
                 return (
                   <div
                     key={group.envKey}
-                    className={`rounded-md border ${
-                      isActiveEnv
-                        ? "border-[#4a2023] bg-[#100809]/90"
-                        : "border-[#221113] bg-[#0b0708]/70"
-                    }`}
+                    className="border-t border-[#27231f] pt-1"
                   >
                     {/* Environment Header */}
-                    <div className="flex items-center justify-between gap-1 px-2 py-1.5">
+                    <div className="group/env flex items-center justify-between gap-1 px-2 py-1.5">
                       <button
                         onClick={() =>
                           setCollapsedEnvs((prev) => ({
@@ -1064,34 +1147,47 @@ export default function ChatInterface() {
                             [group.envKey]: !prev[group.envKey],
                           }))
                         }
-                        className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                        aria-expanded={!isCollapsed}
+                        title={group.envTitle}
+                        className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
                       >
                         {isCollapsed ? (
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#8c6e70]" />
+                          <ChevronRight className="h-4 w-4 shrink-0 text-[#948e85]" />
                         ) : (
-                          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#8c6e70]" />
+                          <ChevronDown className="h-4 w-4 shrink-0 text-[#948e85]" />
                         )}
                         {group.isBuildEnv ? (
-                          <Swords className="h-3.5 w-3.5 shrink-0 text-[#e05252]" />
+                          <CharacterArt title={group.envTitle} memory={groupMemory} />
                         ) : (
-                          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#e2b66d]" />
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#141414]">
+                            <BookOpen weight="regular" className="h-5 w-5 text-[#c8bdae]" />
+                          </span>
                         )}
-                        <span className="truncate text-[11px] font-semibold text-[#f0e5d8]">
-                          {group.envTitle}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-[#e6e0d8] transition-colors group-hover/env:text-white">
+                            {isCreated || !groupChar ? cleanEnvTitle(group.envTitle) : groupChar.cls}
+                          </span>
+                          {groupChar && (
+                            <span className="block truncate text-[11px] text-[#8f8a84]">
+                              {isCreated
+                                ? (groupChar.name === groupChar.cls ? groupChar.cls : `${groupChar.cls} · ${groupChar.name}`)
+                                : (groupChar.name === groupChar.cls ? "No ascendancy" : groupChar.name)}
+                            </span>
+                          )}
                         </span>
                       </button>
                       <button
                         onClick={() => handleNewSessionInEnv(group.envKey, group.envTitle)}
-                        className="rounded p-1 text-[#9c8284] hover:bg-[#1f0e11] hover:text-[#e2b66d]"
+                        className="rounded p-1 text-[#8f8a84] transition-colors group-hover/env:text-[#cfc9c1] hover:!text-white"
                         title={`New chat in ${group.envTitle}`}
                       >
-                        <Plus className="h-3.5 w-3.5" />
+                        <Plus className="h-5 w-5" />
                       </button>
                     </div>
 
                     {/* Sessions inside this Environment */}
                     {!isCollapsed && (
-                      <div className="space-y-0.5 border-t border-[#1e0f11] p-1">
+                      <div className="space-y-1">
                         {group.sessions.map((s) => {
                           const isActive = s.id === activeSessionId;
                           const badge = summarizeMemory(s.character_memory);
@@ -1101,29 +1197,31 @@ export default function ChatInterface() {
                               onClick={() => loadSession(s.id)}
                               className={`group flex cursor-pointer items-start justify-between gap-1.5 rounded px-2 py-1.5 transition ${
                                 isActive
-                                  ? "bg-[#220e11] text-[#f5e7d3] ring-1 ring-[#7a282c]/70"
-                                  : "text-[#b8a5a6] hover:bg-[#160b0d]"
+                                  ? "journal-entry text-[#f5f5f7]"
+                                  : "text-[#b4b4bf] hover:bg-white/[0.035] hover:text-[#e8e3dc]"
                               }`}
                             >
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5">
-                                  <MessageSquare className="h-3 w-3 shrink-0 text-[#c89b54]" />
-                                  <span className="truncate text-[11px] font-medium">
-                                    {s.title}
+                                  <span className={`shrink-0 transition-opacity ${isActive ? "opacity-100" : "opacity-50 group-hover:opacity-80"}`}>
+                                    <Crest tiny title={group.envTitle} memory={groupMemory} />
+                                  </span>
+                                  <span title={s.title} className="truncate text-xs font-medium">
+                                    {sessionLabel(s.title, group.envTitle, isCreated)}
                                   </span>
                                 </div>
                                 {badge && (
-                                  <div className="mt-0.5 truncate pl-4 text-[10px] text-[#8c7375]">
+                                  <div className="mt-0.5 truncate pl-[26px] text-[10px] text-[#8f8a84]">
                                     {badge}
                                   </div>
                                 )}
                               </div>
                               <button
                                 onClick={(e) => handleDeleteSession(e, s.id)}
-                                className="rounded p-0.5 text-[#786062] opacity-0 hover:bg-[#2a0f12] hover:text-[#f2a7a7] group-hover:opacity-100"
+                                className="rounded p-0.5 text-[#8f8a84] opacity-0 transition hover:text-[#f2a7a7] group-hover:opacity-100"
                                 title="Delete session"
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <Trash2 className="h-4 w-4" />
                               </button>
                             </div>
                           );
@@ -1142,73 +1240,71 @@ export default function ChatInterface() {
       {buildStageOpen && (
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top Bar + Build Import */}
-          <header className="border-b border-[#2a1618] bg-[#090607]/90 px-4 py-2.5 backdrop-blur-md">
+          <header className="border-b border-[#202024] bg-[#000000]/90 px-4 py-2.5 backdrop-blur-md">
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={() => setSidebarOpen((v) => !v)}
-                className="rounded border border-[#3a1e20] bg-[#130a0b] p-1.5 text-[#d1c5be] transition hover:border-[#7a2a2e]"
+                className="rounded border border-[#202024] bg-[#09090b] p-1.5 text-[#e4e4e9] transition hover:border-[#2c2c32]"
                 title="Toggle environments sidebar"
               >
-                <PanelLeft className="h-4 w-4" />
+                <PanelLeft className="h-5 w-5" />
               </button>
 
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-sm border border-[#8f2c2c] bg-[#1b0b0c] font-display text-xs font-bold text-[#dfba78]">
-                  II
-                </div>
-                <span className="hidden font-display text-sm font-semibold text-[#f3e9dc] lg:inline">
-                  PoE 2 Assistant
+                <Crest compact memory={activeMemory} title={activeEnvTitle} />
+                <span className="hidden font-display text-sm font-semibold text-[#f5f5f7] lg:inline">
+                  Path of Mastery
                 </span>
               </div>
 
               <form onSubmit={handleLoadMobalytics} className="flex min-w-[200px] flex-1 items-center gap-2">
                 <div className="relative flex-1">
-                  <Link2 className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#806866]" />
+                  <Link2 className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#c5c5d6]" />
                   <input
                     value={mobaUrl}
                     onChange={(e) => setMobaUrl(e.target.value)}
                     placeholder="Paste Mobalytics URL, pobb.in link, or PoB2 share code..."
-                    className="w-full rounded border border-[#3a1e20] bg-[#0e0809] py-1.5 pl-8 pr-3 text-xs text-[#f3e9dc] placeholder:text-[#6e5a57] focus:border-[#9a2c2c] focus:outline-none"
+                    className="w-full rounded border border-[#202024] bg-[#000000] py-1.5 pl-8 pr-3 text-xs text-[#f5f5f7] placeholder:text-[#2c2c32] focus:border-[#38383f] focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={mobaLoading || !mobaUrl.trim()}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded bg-gradient-to-r from-[#8f2626] to-[#b53535] px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-40"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-black transition hover:brightness-110 disabled:opacity-40"
                 >
-                  {mobaLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Import"}
+                  {mobaLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Import"}
                 </button>
               </form>
 
               <button
                 onClick={handleSyncLocalPoB}
                 disabled={mobaLoading}
-                className="inline-flex items-center gap-1.5 rounded border border-[#4a2225] bg-[#190e10] px-2.5 py-1.5 text-xs font-medium text-[#f3dca4] transition hover:border-[#dfba78] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded border border-[#2c2c32] bg-[#111113] px-2.5 py-1.5 text-xs font-medium text-[#f5f5f7] transition hover:border-[#ffffff] disabled:opacity-50"
                 title="Reload your latest local Path of Building 2 XML save (Ctrl+S)"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-[#dfba78] ${mobaLoading ? "animate-spin" : ""}`} />
+                <RefreshCw className={`h-5 w-5 text-[#ffffff] ${mobaLoading ? "animate-spin" : ""}`} />
                 <span className="hidden lg:inline">Refresh PoB2</span>
               </button>
 
               <button
                 onClick={handleLaunchOverlay}
                 disabled={overlayLaunching}
-                className="inline-flex items-center gap-1.5 rounded border border-[#6e3a2b] bg-[#1f1011] px-2.5 py-1.5 text-xs font-medium text-[#f6d99a] transition hover:border-[#dfba78] hover:bg-[#291416] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded border border-[#2c2c32] bg-[#111113] px-2.5 py-1.5 text-xs font-medium text-[#ffffff] transition hover:border-[#ffffff] hover:bg-[#202024] disabled:opacity-50"
                 title='Launch ToS-safe In-Game Overlay over PoE 2 (toggle the drawer with " or the key you set in the overlay)'
               >
                 {overlayLaunching ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#dfba78]" />
+                  <Loader2 className="h-5 w-5 animate-spin text-[#ffffff]" />
                 ) : (
-                  <Layers className="h-3.5 w-3.5 text-[#dfba78]" />
+                  <Layers className="h-5 w-5 text-[#ffffff]" />
                 )}
                 <span className="hidden lg:inline">{overlayStatus || "Overlay"}</span>
               </button>
 
               <button
                 onClick={() => setMemoryModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded border border-[#5c4527]/70 bg-[#18110a] px-2.5 py-1.5 text-xs font-medium text-[#dfba78] transition hover:border-[#c89b54]"
+                className="inline-flex items-center gap-1.5 rounded border border-[#2c2c32]/70 bg-[#111113] px-2.5 py-1.5 text-xs font-medium text-[#ffffff] transition hover:border-[#ffffff]"
               >
-                <BookmarkCheck className="h-3.5 w-3.5" />
+                <BookmarkCheck className="h-5 w-5" />
                 <span className="hidden xl:inline">
                   {memSummary ? `Memory: ${memSummary}` : "Memory"}
                 </span>
@@ -1216,86 +1312,70 @@ export default function ChatInterface() {
 
               <button
                 onClick={() => setBuildStageOpen(false)}
-                className="inline-flex items-center gap-1 rounded border border-[#3a1e20] bg-[#130a0b] px-2.5 py-1.5 text-xs text-[#d1c5be] transition hover:border-[#9a2c2c] hover:text-[#f3e9dc]"
+                className="inline-flex items-center gap-1 rounded border border-[#202024] bg-[#09090b] px-2.5 py-1.5 text-xs text-[#e4e4e9] transition hover:border-[#38383f] hover:text-[#f5f5f7]"
                 title="Hide visual build panel and expand chat"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-5 w-5" />
                 <span className="hidden xl:inline">Hide</span>
               </button>
             </div>
 
             {mobaError && (
-              <div className="mt-2 rounded border border-[#8f2929]/60 bg-[#240d0f] px-3 py-1.5 text-xs text-[#f2a7a7]">
+              <div className="mt-2 rounded border border-[#38383f]/60 bg-[#202024] px-3 py-1.5 text-xs text-[#f2a7a7]">
                 {mobaError}
               </div>
             )}
           </header>
 
           {/* Workspace View Tabs (Equipment / Skills / Passive Tree) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2a1618] bg-[#0c0709]/85 px-4 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#202024] bg-[#000000]/85 px-4 py-2">
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setWorkspaceTab("equipment")}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition ${
                   workspaceTab === "equipment"
-                    ? "border border-[#7a5828] bg-[#1e130b] text-[#f3dca4]"
-                    : "text-[#9c8985] hover:text-[#f3e9dc]"
+                    ? "bg-[#303030] text-[#ffffff]"
+                    : "text-[#b4b4bf] hover:text-[#f5f5f7]"
                 }`}
               >
-                <Shield className="h-3.5 w-3.5" />
+                <Shield className="h-5 w-5" />
                 Equipment {activeVariant ? `(${activeVariant.items.length})` : ""}
               </button>
               <button
                 onClick={() => setWorkspaceTab("skills")}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition ${
                   workspaceTab === "skills"
-                    ? "border border-[#7a5828] bg-[#1e130b] text-[#f3dca4]"
-                    : "text-[#9c8985] hover:text-[#f3e9dc]"
+                    ? "bg-[#303030] text-[#ffffff]"
+                    : "text-[#b4b4bf] hover:text-[#f5f5f7]"
                 }`}
               >
-                <Swords className="h-3.5 w-3.5" />
+                <Swords className="h-5 w-5" />
                 Skills {activeVariant ? `(${activeVariant.skills.length})` : ""}
               </button>
               <button
                 onClick={() => setWorkspaceTab("tree")}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition ${
                   workspaceTab === "tree"
-                    ? "border border-[#7a5828] bg-[#1e130b] text-[#f3dca4]"
-                    : "text-[#9c8985] hover:text-[#f3e9dc]"
+                    ? "bg-[#303030] text-[#ffffff]"
+                    : "text-[#b4b4bf] hover:text-[#f5f5f7]"
                 }`}
               >
-                <Network className="h-3.5 w-3.5" />
+                <Network className="h-5 w-5" />
                 Passive Tree
               </button>
             </div>
 
             {loadedBuild && (
               <div className="flex flex-wrap items-center gap-2">
-                {loadedBuild.variants.length > 1 && (
-                  <div className="flex items-center gap-1">
-                    {loadedBuild.variants.map((v, idx) => (
-                      <button
-                        key={v.id}
-                        onClick={() => setActiveVariantIdx(idx)}
-                        className={`rounded border px-2 py-1 text-[11px] transition ${
-                          idx === activeVariantIdx
-                            ? "border-[#e2b66d] bg-[#24170c] font-semibold text-[#f3dca4]"
-                            : "border-[#2c1517] bg-[#11090a] text-[#9c8284] hover:text-[#dfd8cf]"
-                        }`}
-                      >
-                        {v.title}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {workspaceTab !== "equipment" && variantTabs}
                 <a
                   href={loadedBuild.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded border border-[#3a1c1e] bg-[#140a0b] px-2 py-1 text-[11px] text-[#e2b66d] hover:border-[#8f2929]"
+                  className="inline-flex items-center gap-1 rounded border border-[#202024] bg-[#09090b] px-2 py-1 text-[11px] text-[#ffffff] hover:border-[#38383f]"
                 >
                   <span className="max-w-[150px] truncate">{loadedBuild.title}</span>
-                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <ExternalLink className="h-4 w-4 shrink-0" />
                 </a>
               </div>
             )}
@@ -1303,18 +1383,18 @@ export default function ChatInterface() {
 
           {/* PoB2 Authoritative Calculated Stats Strip */}
           {loadedBuild?.pob_stats && (loadedBuild.pob_stats.offence || loadedBuild.pob_stats.defence || loadedBuild.pob_stats.resistances) && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-[#2a1618] bg-[#0e0809]/95 px-4 py-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-[#202024] bg-black px-4 py-2 text-[11px]">
               {loadedBuild.pob_stats.offence?.dps != null && (
                 <div className="flex items-center gap-1.5" title={`Source: ${loadedBuild.pob_stats.offence.dps_source || "PoB2"}`}>
-                  <span className="text-[#9c8985]">DPS</span>
-                  <span className="font-semibold text-[#f3cf88]">
+                  <span className="text-[#b4b4bf]">DPS</span>
+                  <span className="font-semibold text-[#ffffff]">
                     {Math.round(loadedBuild.pob_stats.offence.dps).toLocaleString()}
                   </span>
                 </div>
               )}
               {loadedBuild.pob_stats.defence?.life != null && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[#9c8985]">Life</span>
+                  <span className="text-[#b4b4bf]">Life</span>
                   <span className="font-semibold text-[#ef8a8a]">
                     {Math.round(loadedBuild.pob_stats.defence.life).toLocaleString()}
                   </span>
@@ -1322,7 +1402,7 @@ export default function ChatInterface() {
               )}
               {loadedBuild.pob_stats.defence?.energy_shield != null && loadedBuild.pob_stats.defence.energy_shield > 0 && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[#9c8985]">ES</span>
+                  <span className="text-[#b4b4bf]">ES</span>
                   <span className="font-semibold text-[#8fc7f8]">
                     {Math.round(loadedBuild.pob_stats.defence.energy_shield).toLocaleString()}
                   </span>
@@ -1330,7 +1410,7 @@ export default function ChatInterface() {
               )}
               {loadedBuild.pob_stats.defence?.spirit != null && loadedBuild.pob_stats.defence.spirit > 0 && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[#9c8985]">Spirit</span>
+                  <span className="text-[#b4b4bf]">Spirit</span>
                   <span className="font-semibold text-[#d8b8ff]">
                     {Math.round(loadedBuild.pob_stats.defence.spirit)}
                   </span>
@@ -1338,19 +1418,19 @@ export default function ChatInterface() {
               )}
               {loadedBuild.pob_stats.defence?.ehp != null && loadedBuild.pob_stats.defence.ehp > 0 && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[#9c8985]">EHP</span>
-                  <span className="font-semibold text-[#e6dfd7]">
+                  <span className="text-[#b4b4bf]">EHP</span>
+                  <span className="font-semibold text-[#e4e4e9]">
                     {Math.round(loadedBuild.pob_stats.defence.ehp).toLocaleString()}
                   </span>
                 </div>
               )}
               {loadedBuild.pob_stats.resistances && (
-                <div className="flex items-center gap-2 border-l border-[#2c191b] pl-3">
+                <div className="flex items-center gap-2 pl-3">
                   {(
                     [
                       ["F", loadedBuild.pob_stats.resistances.fire, loadedBuild.pob_stats.resistances.fire_overcap, "text-[#f28c6b]"],
                       ["C", loadedBuild.pob_stats.resistances.cold, loadedBuild.pob_stats.resistances.cold_overcap, "text-[#7cc7f7]"],
-                      ["L", loadedBuild.pob_stats.resistances.lightning, loadedBuild.pob_stats.resistances.lightning_overcap, "text-[#f5db73]"],
+                      ["L", loadedBuild.pob_stats.resistances.lightning, loadedBuild.pob_stats.resistances.lightning_overcap, "text-[#f5f5f7]"],
                       ["Ch", loadedBuild.pob_stats.resistances.chaos, loadedBuild.pob_stats.resistances.chaos_overcap, "text-[#d28cf5]"],
                     ] as const
                   )
@@ -1362,7 +1442,7 @@ export default function ChatInterface() {
                         title={oc != null && oc > 0 ? `Overcap: +${oc}%` : undefined}
                       >
                         <span className={cls}>{lbl}</span>
-                        <span className={lbl !== "Ch" && (val as number) < 75 ? "font-semibold text-[#ff6b6b]" : "font-medium text-[#e6dfd7]"}>
+                        <span className={lbl !== "Ch" && (val as number) < 75 ? "font-semibold text-[#ff6b6b]" : "font-medium text-[#e4e4e9]"}>
                           {val}%
                         </span>
                       </span>
@@ -1370,14 +1450,14 @@ export default function ChatInterface() {
                 </div>
               )}
               {loadedBuild.pob_config && (loadedBuild.pob_config.resistance_penalty != null || loadedBuild.pob_config.enemy_is_boss) && (
-                <div className="ml-auto flex items-center gap-1.5 text-[10px] text-[#9c8985]">
+                <div className="ml-auto flex items-center gap-1.5 text-[10px] text-[#b4b4bf]">
                   {loadedBuild.pob_config.resistance_penalty != null && (
-                    <span className="rounded border border-[#321b1d] bg-[#160b0c] px-1.5 py-0.5">
+                    <span className="rounded border border-[#202024] bg-[#09090b] px-1.5 py-0.5">
                       Pen: {loadedBuild.pob_config.resistance_penalty}%
                     </span>
                   )}
                   {loadedBuild.pob_config.enemy_is_boss && (
-                    <span className="rounded border border-[#321b1d] bg-[#160b0c] px-1.5 py-0.5">
+                    <span className="rounded border border-[#202024] bg-[#09090b] px-1.5 py-0.5">
                       {loadedBuild.pob_config.enemy_is_boss}
                     </span>
                   )}
@@ -1395,27 +1475,28 @@ export default function ChatInterface() {
               />
             ) : !loadedBuild || !activeVariant ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-[#5a2428] bg-[#140a0b] text-[#e2b66d]">
+                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-[#2c2c32] bg-[#09090b] text-[#ffffff]">
                   <Sparkles className="h-6 w-6" />
                 </div>
-                <h2 className="font-display text-xl font-semibold text-[#f3e9dc]">
+                <h2 className="font-display text-xl font-semibold text-[#f5f5f7]">
                   Import a PoB2 or Mobalytics Build
                 </h2>
-                <p className="mt-2 max-w-md text-xs leading-relaxed text-[#9c8985]">
+                <p className="mt-2 max-w-md text-xs leading-relaxed text-[#b4b4bf]">
                   Each imported build creates its own{" "}
-                  <strong className="text-[#dfba78]">isolated environment</strong> on the left —
+                  <strong className="text-[#ffffff]">isolated environment</strong> on the left —
                   keeping gear, skills, passive paths, and chat history neatly separated.
                 </p>
                 <button
                   onClick={() => setWorkspaceTab("tree")}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded border border-[#5c4527] bg-[#18110a] px-3.5 py-2 text-xs font-medium text-[#dfba78] transition hover:border-[#dfba78]"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded border border-[#2c2c32] bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#ffffff] transition hover:border-[#ffffff]"
                 >
-                  <Network className="h-4 w-4" />
+                  <Network className="h-5 w-5" />
                   Open PoE 2 Passive Tree
                 </button>
               </div>
             ) : workspaceTab === "equipment" ? (
               <EquipmentPaperdoll
+                variantTabs={variantTabs}
                 items={activeVariant.items}
                 onSelectElement={attachElement}
               />
@@ -1435,11 +1516,11 @@ export default function ChatInterface() {
         <div
           onMouseDown={() => setIsResizing(true)}
           className={`group relative z-20 w-1.5 shrink-0 cursor-col-resize transition ${
-            isResizing ? "bg-[#e2b66d]" : "bg-[#241113] hover:bg-[#8f2929]"
+            isResizing ? "bg-[#ffffff]" : "bg-[#09090b] hover:bg-[#38383f]"
           }`}
           title="Drag left or right to resize chat panel"
         >
-          <div className="pointer-events-none absolute left-1/2 top-1/2 h-12 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#6e3a3e] group-hover:bg-[#e2b66d]" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-12 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2c2c32] group-hover:bg-[#ffffff]" />
         </div>
       )}
 
@@ -1449,34 +1530,37 @@ export default function ChatInterface() {
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`flex flex-col bg-[#090607]/95 transition-colors ${
+        className={`flex flex-col bg-black transition-colors ${
           buildStageOpen ? "shrink-0" : "min-w-0 flex-1"
-        } ${isDragOver ? "ring-2 ring-inset ring-[#e2b66d] bg-[#140a0c]" : ""}`}
+        } ${isDragOver ? "ring-2 ring-inset ring-[#ffffff] bg-[#09090b]" : ""}`}
       >
         {/* Chat Header */}
-        <div className="border-b border-[#2a1618] px-4 py-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
+        <div className={`border-b border-[#16161a] px-4 ${buildStageOpen ? "flex h-[53px] flex-col justify-center" : "py-2.5"}`}>
+          <div className={`flex items-center justify-between ${buildStageOpen ? "gap-3" : "flex-wrap gap-2"}`}>
+            <div className={`flex min-w-0 items-center gap-2 ${buildStageOpen ? "flex-1" : ""}`}>
               {!buildStageOpen && (
                 <>
                   <button
                     onClick={() => setSidebarOpen((v) => !v)}
-                    className="rounded border border-[#3a1e20] bg-[#130a0b] p-1.5 text-[#d1c5be] transition hover:border-[#7a2a2e]"
+                    className="rounded border border-[#202024] bg-[#09090b] p-1.5 text-[#e4e4e9] transition hover:border-[#2c2c32]"
                     title="Toggle environments sidebar"
                   >
-                    <PanelLeft className="h-4 w-4" />
+                    <PanelLeft className="h-5 w-5" />
                   </button>
-                  <div className="flex h-7 w-7 items-center justify-center rounded-sm border border-[#8f2c2c] bg-[#1b0b0c] font-display text-xs font-bold text-[#dfba78]">
-                    II
-                  </div>
+                  <Crest compact memory={activeMemory} title={activeEnvTitle} />
                 </>
               )}
-              <span className="font-display text-sm font-semibold text-[#f3e9dc]">
-                {buildStageOpen ? "Assistant" : "PoE 2 Assistant"}
-              </span>
-              <span className="truncate rounded border border-[#2c1719] bg-[#140b0c] px-2 py-0.5 text-[11px] text-[#9c8985]">
-                {activeEnvTitle}
-              </span>
+              {buildStageOpen ? (
+                <div className="min-w-0 flex-1 leading-tight">
+                  <p className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8f8a84]">Assistant</p>
+                  <p className="mt-0.5 truncate text-sm font-medium text-[#f1ebe1]" title={activeEnvTitle}>{activeEnvTitle}</p>
+                </div>
+              ) : (
+                <>
+                  <span className="shrink-0 font-display text-sm font-semibold text-white">Path of Mastery</span>
+                  <span className="truncate text-xs text-[#8f8a84]" title={activeEnvTitle}>{activeEnvTitle}</span>
+                </>
+              )}
             </div>
 
             {/* Inline Build Import Bar when visual stage is hidden */}
@@ -1486,65 +1570,66 @@ export default function ChatInterface() {
                 className="flex min-w-[220px] max-w-md flex-1 items-center gap-1.5"
               >
                 <div className="relative flex-1">
-                  <Link2 className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#806866]" />
+                  <Link2 className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#c5c5d6]" />
                   <input
                     value={mobaUrl}
                     onChange={(e) => setMobaUrl(e.target.value)}
                     placeholder="Mobalytics URL, pobb.in, or PoB2 code..."
-                    className="w-full rounded border border-[#3a1e20] bg-[#0e0809] py-1.5 pl-8 pr-2.5 text-xs text-[#f3e9dc] placeholder:text-[#6e5a57] focus:border-[#9a2c2c] focus:outline-none"
+                    className="w-full rounded border border-[#202024] bg-[#000000] py-1.5 pl-8 pr-2.5 text-xs text-[#f5f5f7] placeholder:text-[#2c2c32] focus:border-[#38383f] focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={mobaLoading || !mobaUrl.trim()}
-                  className="inline-flex shrink-0 items-center gap-1 rounded bg-gradient-to-r from-[#8f2626] to-[#b53535] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-40"
+                  className="inline-flex shrink-0 items-center gap-1 rounded bg-[#ffffff] px-2.5 py-1.5 text-xs font-semibold text-black transition hover:brightness-110 disabled:opacity-40"
                 >
-                  {mobaLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Import"}
+                  {mobaLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Import"}
                 </button>
               </form>
             )}
 
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className={buildStageOpen ? "flex shrink-0 items-center gap-1" : "flex max-w-full flex-wrap items-center gap-1.5"}>
+              <CharacterImport onImport={applyImportedBuild} />
               {!buildStageOpen && (
                 <>
                   <button
                     onClick={handleSyncLocalPoB}
                     disabled={mobaLoading}
-                    className="inline-flex items-center gap-1 rounded border border-[#4a2225] bg-[#190e10] px-2.5 py-1 text-xs font-medium text-[#f3dca4] transition hover:border-[#dfba78] disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded border border-[#2c2c32] bg-[#111113] px-2.5 py-1 text-xs font-medium text-[#f5f5f7] transition hover:border-[#ffffff] disabled:opacity-50"
                     title="Reload your latest local Path of Building 2 XML save (Ctrl+S)"
                   >
-                    <RefreshCw className={`h-3.5 w-3.5 text-[#dfba78] ${mobaLoading ? "animate-spin" : ""}`} />
+                    <RefreshCw className={`h-5 w-5 text-[#ffffff] ${mobaLoading ? "animate-spin" : ""}`} />
                     <span className="hidden sm:inline">Refresh PoB2</span>
                   </button>
                   <button
                     onClick={handleLaunchOverlay}
                     disabled={overlayLaunching}
-                    className="inline-flex items-center gap-1 rounded border border-[#6e3a2b] bg-[#1f1011] px-2.5 py-1 text-xs font-medium text-[#f6d99a] transition hover:border-[#dfba78] disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded border border-[#2c2c32] bg-[#111113] px-2.5 py-1 text-xs font-medium text-[#ffffff] transition hover:border-[#ffffff] disabled:opacity-50"
                     title='Launch ToS-safe In-Game Overlay over PoE 2 (toggle the drawer with " or the key you set in the overlay)'
                   >
                     {overlayLaunching ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#dfba78]" />
+                      <Loader2 className="h-5 w-5 animate-spin text-[#ffffff]" />
                     ) : (
-                      <Layers className="h-3.5 w-3.5 text-[#dfba78]" />
+                      <Layers className="h-5 w-5 text-[#ffffff]" />
                     )}
                     <span className="hidden sm:inline">{overlayStatus || "Overlay"}</span>
                   </button>
                   <button
                     onClick={() => setBuildStageOpen(true)}
-                    className="inline-flex items-center gap-1 rounded border border-[#4a2225] bg-[#190e10] px-2.5 py-1 text-xs font-medium text-[#f3dca4] transition hover:border-[#dfba78]"
+                    className="inline-flex items-center gap-1 rounded border border-[#2c2c32] bg-[#111113] px-2.5 py-1 text-xs font-medium text-[#f5f5f7] transition hover:border-[#ffffff]"
                     title="Open visual Build & Passive Tree workspace"
                   >
-                    <Swords className="h-3.5 w-3.5 text-[#dfba78]" />
+                    <Swords className="h-5 w-5 text-[#ffffff]" />
                     <span className="hidden sm:inline">
                       {loadedBuild ? "Show build" : "Build panel"}
                     </span>
                   </button>
                   <button
                     onClick={() => setMemoryModalOpen(true)}
-                    className="inline-flex items-center gap-1 rounded border border-[#5c4527]/70 bg-[#18110a] px-2 py-1 text-xs font-medium text-[#dfba78] transition hover:border-[#c89b54]"
+                    className="inline-flex items-center gap-1 rounded border border-[#2c2c32]/70 bg-[#111113] px-2 py-1 text-xs font-medium text-[#ffffff] transition hover:border-[#ffffff]"
                     title="Pinned Build Memory"
                   >
-                    <BookmarkCheck className="h-3.5 w-3.5" />
+                    <BookmarkCheck className="h-5 w-5" />
                     <span className="hidden lg:inline">
                       {memSummary ? `Memory: ${memSummary}` : "Memory"}
                     </span>
@@ -1557,13 +1642,13 @@ export default function ChatInterface() {
                   onClick={() =>
                     setChatWidth(isWideChat ? 400 : computeMaxChatWidth(sidebarOpen))
                   }
-                  className="rounded border border-[#3a1e20] bg-[#130a0b] p-1 text-[#d1c5be] transition hover:border-[#9a2c2c] hover:text-[#dfba78]"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-[#b4b4bf] transition hover:text-white"
                   title={isWideChat ? "Collapse chat width" : "Expand chat width"}
                 >
                   {isWideChat ? (
-                    <Minimize2 className="h-3.5 w-3.5" />
+                    <Minimize2 className="h-5 w-5" />
                   ) : (
-                    <Maximize2 className="h-3.5 w-3.5" />
+                    <Maximize2 className="h-5 w-5" />
                   )}
                 </button>
               )}
@@ -1571,7 +1656,7 @@ export default function ChatInterface() {
           </div>
 
           {!buildStageOpen && mobaError && (
-            <div className="mt-2 rounded border border-[#8f2929]/60 bg-[#240d0f] px-3 py-1.5 text-xs text-[#f2a7a7]">
+            <div className="mt-2 rounded border border-[#38383f]/60 bg-[#202024] px-3 py-1.5 text-xs text-[#f2a7a7]">
               {mobaError}
             </div>
           )}
@@ -1585,19 +1670,17 @@ export default function ChatInterface() {
         >
           <div className={`${buildStageOpen ? "" : "mx-auto max-w-3xl"} space-y-5`}>
             {visibleCount < messages.length && (
-              <div className="pb-2 text-center text-xs text-[#766b63]">
+              <div className="pb-2 text-center text-xs text-[#2c2c32]">
                 Loading older messages…
               </div>
             )}
             {messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-sm border border-[#7a5828]/80 bg-[#140b0c] font-display text-lg font-bold text-[#dfba78] shadow-[0_0_28px_rgba(154,44,44,0.22)]">
-                  II
-                </div>
-                <h2 className="font-display text-2xl font-semibold tracking-wide text-[#f6ead9]">
-                  PoE 2 Assistant
+                <ChatCircleDotsIcon aria-hidden="true" weight="light" className="mb-4 h-20 w-20 text-[#ede8e1]" />
+                <h2 className="font-display text-2xl font-semibold tracking-wide text-[#f5f5f7]">
+                  Path of Mastery
                 </h2>
-                <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#a3928c]">
+                <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#b4b4bf]">
                   Ask in any language about builds, gear upgrades, skills, or passive routing — or
                   import a PoB2 / Mobalytics build above.
                 </p>
@@ -1606,9 +1689,9 @@ export default function ChatInterface() {
                   <button
                     type="button"
                     onClick={() => setItemModalOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-md border border-[#3f2023] bg-[#120a0b] px-3.5 py-2 text-xs font-medium text-[#e6dfd7] transition hover:border-[#dfba78] hover:text-[#f6ead9]"
+                    className="inline-flex items-center gap-2 rounded-md border border-[#202024] bg-[#09090b] px-3.5 py-2 text-xs font-medium text-[#e4e4e9] transition hover:border-[#ffffff] hover:text-[#f5f5f7]"
                   >
-                    <ClipboardPaste className="h-3.5 w-3.5 text-[#dfba78]" />
+                    <ClipboardPaste className="h-5 w-5 text-[#ffffff]" />
                     Paste Ctrl+C item
                   </button>
                   <button
@@ -1617,9 +1700,9 @@ export default function ChatInterface() {
                       setWorkspaceTab("tree");
                       setBuildStageOpen(true);
                     }}
-                    className="inline-flex items-center gap-2 rounded-md border border-[#3f2023] bg-[#120a0b] px-3.5 py-2 text-xs font-medium text-[#e6dfd7] transition hover:border-[#dfba78] hover:text-[#f6ead9]"
+                    className="inline-flex items-center gap-2 rounded-md border border-[#202024] bg-[#09090b] px-3.5 py-2 text-xs font-medium text-[#e4e4e9] transition hover:border-[#ffffff] hover:text-[#f5f5f7]"
                   >
-                    <Network className="h-3.5 w-3.5 text-[#dfba78]" />
+                    <Network className="h-5 w-5 text-[#ffffff]" />
                     Open Passive Tree
                   </button>
                   <button
@@ -1629,9 +1712,9 @@ export default function ChatInterface() {
                         "How many passive points does it take from Ranger start to reach Arcane Archery, and what key stats are along the shortest path?"
                       )
                     }
-                    className="inline-flex items-center gap-2 rounded-md border border-[#3f2023] bg-[#120a0b] px-3.5 py-2 text-xs font-medium text-[#e6dfd7] transition hover:border-[#dfba78] hover:text-[#f6ead9]"
+                    className="inline-flex items-center gap-2 rounded-md border border-[#202024] bg-[#09090b] px-3.5 py-2 text-xs font-medium text-[#e4e4e9] transition hover:border-[#ffffff] hover:text-[#f5f5f7]"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-[#dfba78]" />
+                    <Sparkles className="h-5 w-5 text-[#ffffff]" />
                     Calculate Ranger → Arcane Archery path
                   </button>
                 </div>
@@ -1643,7 +1726,7 @@ export default function ChatInterface() {
                   className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {msg.role === "user" ? (
-                    <div className="max-w-[90%] space-y-2 rounded-lg border border-[#4a1f22] bg-[#160c0d] px-3.5 py-2.5 text-sm leading-relaxed text-[#efe5dc]">
+                    <div className="max-w-[90%] space-y-2 rounded-lg border border-[#2c2c32] bg-[#09090b] px-3.5 py-2.5 text-sm leading-relaxed text-[#f5f5f7]">
                       {msg.images && msg.images.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {msg.images.map((dataUrl, idx) => (
@@ -1651,7 +1734,7 @@ export default function ChatInterface() {
                               key={idx}
                               type="button"
                               onClick={() => setLightboxImage(dataUrl)}
-                              className="group relative overflow-hidden rounded-md border border-[#4a2023] transition hover:border-[#dfba78]"
+                              className="group relative overflow-hidden rounded-md border border-[#2c2c32] transition hover:border-[#ffffff]"
                               title="Click to enlarge screenshot"
                             >
                               <img
@@ -1678,15 +1761,15 @@ export default function ChatInterface() {
                                   className={`flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs ${theme.border} ${theme.bg}`}
                                 >
                                   {parsed?.dps ? (
-                                    <Swords className={`h-3.5 w-3.5 shrink-0 ${theme.title}`} />
+                                    <Swords className={`h-5 w-5 shrink-0 ${theme.title}`} />
                                   ) : (
-                                    <Shield className={`h-3.5 w-3.5 shrink-0 ${theme.title}`} />
+                                    <Shield className={`h-5 w-5 shrink-0 ${theme.title}`} />
                                   )}
                                   <div className="min-w-0">
                                     <div className={`max-w-[180px] truncate font-semibold leading-tight ${theme.title}`}>
                                       {el.name}
                                     </div>
-                                    <div className="flex items-center gap-1.5 text-[10px] text-[#9e8c88]">
+                                    <div className="flex items-center gap-1.5 text-[10px] text-[#b4b4bf]">
                                       <span className="max-w-[130px] truncate">{el.subtitle}</span>
                                       {statBadge && (
                                         <span className={`rounded border px-1 py-0.2 font-mono text-[10px] ${theme.badge}`}>
@@ -1703,7 +1786,7 @@ export default function ChatInterface() {
                       <div className="whitespace-pre-wrap">{msg.content}</div>
                     </div>
                   ) : (
-                    <div className="w-full border-l-2 border-[#9e2b2b] pl-3.5">
+                    <div className="w-full">
                       {msg.statuses && msg.statuses.length > 0 && (
                         <div className="mb-2.5 space-y-1">
                           {msg.statuses.map((st, idx) => {
@@ -1711,12 +1794,12 @@ export default function ChatInterface() {
                             return (
                               <div
                                 key={`${st}-${idx}`}
-                                className="flex items-center gap-1.5 text-xs text-[#9e8688]"
+                                className="flex items-center gap-1.5 text-xs text-[#b4b4bf]"
                               >
                                 {isLatest ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#e05252]" />
+                                  <Loader2 className="h-5 w-5 animate-spin text-[#e05252]" />
                                 ) : (
-                                  <BookOpen className="h-3.5 w-3.5 text-[#c89b54]" />
+                                  <BookOpen className="h-5 w-5 text-[#ffffff]" />
                                 )}
                                 <span className="truncate">{st}</span>
                               </div>
@@ -1728,17 +1811,17 @@ export default function ChatInterface() {
                       {msg.content ? (
                         <MarkdownRenderer content={msg.content} />
                       ) : msg.isStreaming ? (
-                        <div className="flex items-center gap-2 text-xs text-[#9e8c88]">
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#e05252]" />
+                        <div className="flex items-center gap-2 text-xs text-[#b4b4bf]">
+                          <Loader2 className="h-5 w-5 animate-spin text-[#e05252]" />
                           <span>Analyzing...</span>
                         </div>
                       ) : null}
 
                       {msg.error && (
-                        <div className="mt-2.5 space-y-2 rounded-md border border-[#8f2929]/70 bg-[#220c0e] px-3.5 py-3 text-xs text-[#f3d4d4]">
+                        <div className="mt-2.5 space-y-2 rounded-md border border-[#38383f]/70 bg-[#111113] px-3.5 py-3 text-xs text-[#f5f5f7]">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="space-y-1">
-                              <div className="font-semibold text-[#f8c8c8]">
+                              <div className="font-semibold text-[#f5f5f7]">
                                 This chat ran into an issue
                               </div>
                               <p className="text-[11.5px] leading-relaxed text-[#d9b2b2]">
@@ -1752,20 +1835,20 @@ export default function ChatInterface() {
                               onClick={() =>
                                 handleNewSessionInEnv(activeEnvKey, activeEnvTitle)
                               }
-                              className="inline-flex shrink-0 items-center gap-1.5 rounded bg-gradient-to-r from-[#8f2626] to-[#b53535] px-3 py-1.5 text-[11.5px] font-semibold text-white transition hover:brightness-110"
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#ffffff] px-3 py-1.5 text-[11.5px] font-semibold text-black transition hover:brightness-110"
                             >
-                              <Plus className="h-3.5 w-3.5" />
+                              <Plus className="h-5 w-5" />
                               Start New Chat
                             </button>
                           </div>
-                          <div className="border-t border-[#4f1d21] pt-1.5 font-mono text-[10.5px] text-[#c78f8f]">
+                          <div className="border-t border-[#2c2c32] pt-1.5 font-mono text-[10.5px] text-[#c78f8f]">
                             {msg.error}
                           </div>
                         </div>
                       )}
 
                       {msg.sources && msg.sources.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#261315] pt-2.5">
+                        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#202024] pt-2.5">
                           {msg.sources.map((src) => (
                             <a
                               key={src.url}
@@ -1777,7 +1860,7 @@ export default function ChatInterface() {
                               )}`}
                             >
                               <span className="max-w-[160px] truncate">{src.title}</span>
-                              <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                              <ExternalLink className="h-4 w-4 shrink-0" />
                             </a>
                           ))}
                         </div>
@@ -1795,14 +1878,14 @@ export default function ChatInterface() {
         <div className="p-3.5 pt-1">
           <div className={buildStageOpen ? "" : "mx-auto max-w-3xl"}>
             <div
-              className={`rounded-lg border p-2 transition ${
+              className={`rounded-2xl p-2.5 transition-colors ${
                 isDragOver
-                  ? "border-2 border-dashed border-[#dfba78] bg-[#1e1012]"
-                  : "border-[#452124] bg-[#0f090a] focus-within:border-[#9a2c2c]"
+                  ? "border-2 border-dashed border-[#ffffff] bg-[#111113]"
+                  : "bg-[#19191d] focus-within:bg-[#202024]"
               }`}
             >
               {isDragOver && (
-                <div className="mb-2 rounded border border-[#dfba78]/40 bg-[#23150b] px-2.5 py-1.5 text-center text-xs font-medium text-[#f3dca4]">
+                <div className="mb-2 rounded border border-[#ffffff]/40 bg-[#111113] px-2.5 py-1.5 text-center text-xs font-medium text-[#f5f5f7]">
                   Drop here to attach a build element or screenshot
                 </div>
               )}
@@ -1824,17 +1907,17 @@ export default function ChatInterface() {
                         <div
                           key={cardKey}
                           title={modPreview || el.subtitle}
-                          className={`group relative flex min-w-[190px] max-w-[260px] items-center gap-2.5 rounded-lg border p-2 pr-7 shadow-[0_4px_14px_rgba(0,0,0,0.45)] transition ${theme.border} ${theme.bg}`}
+                          className={`group relative flex min-w-[190px] max-w-[260px] items-center gap-2.5 rounded-lg border p-2 pr-7 transition ${theme.border} ${theme.bg}`}
                         >
                           <div
                             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${theme.badge}`}
                           >
                             {isParsing ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
+                              <Loader2 className="h-5 w-5 animate-spin" />
                             ) : parsed?.dps ? (
-                              <Swords className="h-4 w-4" />
+                              <Swords className="h-5 w-5" />
                             ) : (
-                              <Shield className="h-4 w-4" />
+                              <Shield className="h-5 w-5" />
                             )}
                           </div>
 
@@ -1842,7 +1925,7 @@ export default function ChatInterface() {
                             <div className={`truncate text-xs font-semibold leading-snug ${theme.title}`}>
                               {el.name}
                             </div>
-                            <div className="truncate text-[11px] text-[#9e8c88]">
+                            <div className="truncate text-[11px] text-[#b4b4bf]">
                               {el.subtitle}
                             </div>
                             {statBadge && (
@@ -1853,7 +1936,7 @@ export default function ChatInterface() {
                                   {statBadge}
                                 </span>
                                 {parsed?.mods && parsed.mods.length > 0 && (
-                                  <span className="text-[10px] text-[#7f6d6a]">
+                                  <span className="text-[10px] text-[#b4b4bf]">
                                     {parsed.mods.length} mods
                                   </span>
                                 )}
@@ -1869,9 +1952,9 @@ export default function ChatInterface() {
                               )
                             }
                             aria-label={`Remove ${el.name}`}
-                            className="absolute right-1.5 top-1.5 rounded-full p-0.5 text-[#9c8985] transition hover:bg-black/40 hover:text-white"
+                            className="absolute right-1.5 top-1.5 rounded-full p-0.5 text-[#b4b4bf] transition hover:bg-black/40 hover:text-white"
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <X className="h-5 w-5" />
                           </button>
                         </div>
                       );
@@ -1880,13 +1963,13 @@ export default function ChatInterface() {
                     return (
                       <div
                         key={cardKey}
-                        className="inline-flex items-center gap-1.5 rounded border border-[#7a5828]/70 bg-[#1a110a] py-1 pl-1.5 pr-2 text-xs text-[#f3dca4]"
+                        className="inline-flex items-center gap-1.5 rounded border border-[#2c2c32]/70 bg-[#111113] py-1 pl-1.5 pr-2 text-xs text-[#f5f5f7]"
                       >
                         {el.icon_url && (
                           <img
                             src={el.icon_url}
                             alt={el.name}
-                            className="h-5 w-5 rounded border border-[#3a1c1e] bg-[#080506] object-contain"
+                            className="h-5 w-5 rounded border border-[#202024] bg-[#000000] object-contain"
                           />
                         )}
                         <span className="max-w-[150px] truncate font-medium">{el.name}</span>
@@ -1899,7 +1982,7 @@ export default function ChatInterface() {
                           }
                           className="text-[#a88e68] hover:text-white"
                         >
-                          <X className="h-3.5 w-3.5" />
+                          <X className="h-5 w-5" />
                         </button>
                       </div>
                     );
@@ -1914,7 +1997,7 @@ export default function ChatInterface() {
                       <button
                         type="button"
                         onClick={() => setLightboxImage(dataUrl)}
-                        className="block overflow-hidden rounded-md border border-[#4a2023] transition hover:border-[#dfba78]"
+                        className="block overflow-hidden rounded-md border border-[#2c2c32] transition hover:border-[#ffffff]"
                         title="Click to preview screenshot"
                       >
                         <img
@@ -1930,9 +2013,9 @@ export default function ChatInterface() {
                           setImageNotice(null);
                         }}
                         aria-label="Remove screenshot"
-                        className="absolute -right-1.5 -top-1.5 rounded-full border border-[#4a2023] bg-[#1b0e10] p-0.5 text-[#9c8985] transition hover:bg-black/80 hover:text-white"
+                        className="absolute -right-1.5 -top-1.5 rounded-full border border-[#2c2c32] bg-[#111113] p-0.5 text-[#b4b4bf] transition hover:bg-black/80 hover:text-white"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-4 w-4" />
                       </button>
                     </div>
                   ))}
@@ -1940,7 +2023,7 @@ export default function ChatInterface() {
               )}
 
               {imageNotice && (
-                <div className="mb-2 flex items-center justify-between rounded border border-[#7a5828]/50 bg-[#20140a] px-2.5 py-1 text-[11px] text-[#e7c587]">
+                <div className="mb-2 flex items-center justify-between rounded border border-[#2c2c32]/50 bg-[#111113] px-2.5 py-1 text-[11px] text-[#e4e4e9]">
                   <span>{imageNotice}</span>
                   <button
                     type="button"
@@ -1948,12 +2031,23 @@ export default function ChatInterface() {
                     className="ml-2 text-[#b89760] hover:text-white"
                     aria-label="Dismiss notice"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
               )}
 
-              <div className="flex items-end gap-2">
+                <textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  onPaste={handleTextareaPaste}
+                  rows={1}
+                  aria-label="Message the assistant"
+                  placeholder={attachedImages.length || attachedElements.length ? "Ask about your attachments..." : "Ask about your build..."}
+                  className="block min-h-[48px] max-h-[min(30vh,200px)] w-full resize-none overflow-y-auto bg-transparent px-2 py-1.5 text-sm leading-5 text-white placeholder:text-[#b6b6ca] focus:outline-none"
+                />
+              <div className="mt-1 flex items-center gap-1">
                 <input
                   ref={imageInputRef}
                   type="file"
@@ -1969,48 +2063,30 @@ export default function ChatInterface() {
                 <button
                   type="button"
                   onClick={() => setItemModalOpen(true)}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#4a2023] bg-[#1b0e10] text-[#e2b66d] hover:border-[#8f2929]"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#cdcede] hover:bg-[#2c2c32] hover:text-white"
                   title="Paste PoE 2 item (Ctrl+C)"
                 >
-                  <ClipboardPaste className="h-4 w-4" />
+                  <ClipboardPaste className="h-6 w-6" />
                 </button>
                 <button
                   type="button"
                   onClick={() => imageInputRef.current?.click()}
                   disabled={attachedImages.length >= MAX_ATTACHED_IMAGES}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#4a2023] bg-[#1b0e10] text-[#e2b66d] hover:border-[#8f2929] disabled:opacity-40"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#cdcede] hover:bg-[#2c2c32] hover:text-white disabled:opacity-40"
                   title="Attach screenshot (or Ctrl+V / drag & drop)"
                 >
-                  <ImagePlus className="h-4 w-4" />
+                  <ImagePlus className="h-6 w-6" />
                 </button>
 
-                <textarea
-                  ref={textareaRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  onPaste={handleTextareaPaste}
-                  rows={1}
-                  placeholder={
-                    attachedImages.length > 0
-                      ? "Ask about the attached screenshot(s), or press Enter to analyze..."
-                      : attachedElements.length > 0
-                      ? "Ask about the attached item(s), or press Enter to analyze..."
-                      : buildStageOpen
-                      ? "Ask a question, drag an item/screenshot, or Ctrl+V..."
-                      : "Ask about PoE 2 builds, mechanics, passives, or Ctrl+V an item/screenshot..."
-                  }
-                  className="min-h-[40px] flex-1 resize-none overflow-hidden bg-transparent px-1.5 py-2.5 text-sm leading-5 text-[#f3e9dc] placeholder:text-[#7f6966] focus:outline-none"
-                />
-
+                <div className="flex-1" />
                 {isStreaming ? (
                   <button
                     type="button"
                     onClick={handleStop}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#9e2b2b] bg-[#2c1113] text-[#f5d4d4]"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#38383f] bg-[#202024] text-[#f5f5f7]"
                     title="Stop generating"
                   >
-                    <Square className="h-3.5 w-3.5 fill-current" />
+                    <Square className="h-5 w-5 fill-current" />
                   </button>
                 ) : (
                   <button
@@ -2021,10 +2097,10 @@ export default function ChatInterface() {
                       attachedElements.length === 0 &&
                       attachedImages.length === 0
                     }
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded bg-gradient-to-r from-[#8f2626] to-[#b53535] text-white shadow-[0_0_12px_rgba(181,53,53,0.3)] transition hover:brightness-110 disabled:opacity-40"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ffffff] text-black transition enabled:hover:brightness-110 disabled:bg-[#38383f] disabled:text-[#aaaac1]"
                     title="Send message"
                   >
-                    <Send className="h-4 w-4" />
+                    <Send className="h-6 w-6" />
                   </button>
                 )}
               </div>
@@ -2058,15 +2134,15 @@ export default function ChatInterface() {
             type="button"
             onClick={() => setLightboxImage(null)}
             aria-label="Close screenshot preview"
-            className="absolute right-5 top-5 rounded-full border border-[#4a2023] bg-[#1b0e10] p-2 text-[#e8dcd5] hover:border-[#dfba78] hover:text-white"
+            className="absolute right-5 top-5 rounded-full border border-[#2c2c32] bg-[#111113] p-2 text-[#e4e4e9] hover:border-[#ffffff] hover:text-white"
           >
-            <X className="h-5 w-5" />
+            <X className="h-6 w-6" />
           </button>
           <img
             src={lightboxImage}
             alt="Enlarged screenshot"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] max-w-[92vw] rounded-lg border border-[#4a2023] object-contain shadow-2xl"
+            className="max-h-[90vh] max-w-[92vw] rounded-lg border border-[#2c2c32] object-contain"
           />
         </div>
       )}

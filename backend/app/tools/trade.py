@@ -37,7 +37,7 @@ TRADE_SITE = "https://www.pathofexile.com"
 TRADE_DATA_URL = TRADE_SITE + "/api/trade2/data/{kind}"
 TRADE_SEARCH_URL = TRADE_SITE + "/trade2/search/poe2/{league}"
 HEADERS = {
-    "User-Agent": "PathOfAssistant/1.0 (+https://github.com/ariftahab/path-of-assistant)",
+    "User-Agent": "PathOfMastery/1.0 (+https://github.com/PolarisPyra/path-of-mastery)",
     "Accept": "application/json",
 }
 DATA_KINDS = ("leagues", "stats", "items", "filters")
