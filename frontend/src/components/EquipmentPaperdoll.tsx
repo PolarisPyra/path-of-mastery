@@ -103,9 +103,8 @@ function ItemTooltip({ item }: { item: MobalyticsItem }) {
 
   return (
     <div className="gear-tooltip relative">
-      <div className="relative flex items-center justify-center gap-4">
-        {item.icon_url && <img src={item.icon_url} alt="" className="h-14 w-14 object-contain drop-shadow-none" />}
-        <div className="text-left">
+      <div className="relative flex items-center justify-center">
+        <div className="text-center">
           <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8f8a84]">
             {item.slot_label}{item.item_class && item.item_class !== item.slot_label ? ` · ${item.item_class}` : ""}
           </p>
@@ -115,9 +114,9 @@ function ItemTooltip({ item }: { item: MobalyticsItem }) {
       </div>
 
       {!!tiles.length && (
-        <dl className="relative mx-auto mt-5 flex max-w-[680px] flex-wrap justify-center gap-2">
+        <dl className="relative mx-auto mt-3 flex max-w-[680px] flex-wrap justify-center gap-2">
           {tiles.map(t => (
-            <div key={t.label} className={`min-w-[104px] rounded-lg px-3 py-2 ${t.hero ? "bg-white/[0.09]" : "bg-white/[0.04]"}`}>
+            <div key={t.label} className={`min-w-[104px] rounded-lg px-3 py-1.5 ${t.hero ? "bg-white/[0.09]" : "bg-white/[0.04]"}`}>
               <dt className="text-[10px] uppercase tracking-[0.14em] text-[#8f8a84]">{t.label}</dt>
               <dd className={`tabular-nums font-semibold ${t.hero ? "text-xl" : "text-base"}`} style={t.hero ? { color: tone.name } : { color: "#f1ebe1" }}>
                 {t.value}
@@ -128,24 +127,24 @@ function ItemTooltip({ item }: { item: MobalyticsItem }) {
       )}
 
       {!!implicits.length && (
-        <ul className="mx-auto mt-4 max-w-[620px] space-y-1 text-sm italic text-[#a9a39b]">
+        <ul className="mx-auto mt-3 max-w-[620px] space-y-1 text-sm italic text-[#a9a39b]">
           {implicits.map((s, i) => <li key={i}><Rolls text={s} /></li>)}
         </ul>
       )}
 
       {!!item.modifiers.length && (
         <>
-          <div aria-hidden="true" className="mx-auto mt-5 flex items-center justify-center gap-3 text-[10px] uppercase tracking-[0.24em] text-[#6f6a64]">
+          <div aria-hidden="true" className="mx-auto mt-4 flex items-center justify-center gap-3 text-[10px] uppercase tracking-[0.24em] text-[#6f6a64]">
             <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#3a3631]" />Modifiers<span className="h-px w-16 bg-gradient-to-l from-transparent to-[#3a3631]" />
           </div>
-          <ul className="mx-auto mt-3 max-w-[620px] space-y-1.5 text-[15px] leading-6 text-[#b9b3aa]">
+          <ul className="mx-auto mt-2 max-w-[620px] space-y-1 text-[15px] leading-6 text-[#b9b3aa]">
             {item.modifiers.map((mod, i) => <li key={i}><Rolls text={mod} /></li>)}
           </ul>
         </>
       )}
 
       {!!item.runes?.length && (
-        <p className="mt-4 text-xs text-[#8f8a84]">
+        <p className="mt-3 text-xs text-[#8f8a84]">
           <span className="uppercase tracking-[0.16em]">Socketed</span> · {item.runes.join(" · ")}
         </p>
       )}
@@ -170,13 +169,14 @@ export default function EquipmentPaperdoll({ items, onSelectElement, variantTabs
     localStorage.setItem(PIN_KEY, JSON.stringify(next));
     return next;
   });
-  const pinnedItems = slots.map(([slot]) => slot).filter(isPinned).flatMap(slot => bySlot.get(slot) ?? []);
+  // Keep pin order, so a newly pinned item stays where its preview card was.
+  const pinnedItems = pinned.flatMap(slot => bySlot.get(slot) ?? []);
   const preview = hovered && items.includes(hovered) && !isPinned(hovered.slot) ? hovered : null;
 
   return (
     <section className={`mx-auto w-full overflow-auto bg-black text-[#f5f5f7] [overflow-anchor:none] ${focused ? "fixed inset-0 z-50 flex flex-col" : "max-w-[884px]"}`}
       onKeyDown={event => { if (event.key === "Escape") setFocused(false); }}>
-      <header className="flex items-center justify-between mx-auto w-full max-w-[884px] px-3 py-3">
+      <header className="flex items-center justify-between mx-auto w-full max-w-[884px] px-3 py-2">
         <h2 className="font-display text-lg font-semibold tracking-wider">Equipment</h2>
         <button type="button" aria-pressed={focused}
           onClick={() => setFocused(!focused)}
@@ -184,10 +184,10 @@ export default function EquipmentPaperdoll({ items, onSelectElement, variantTabs
           <Scan size={20} />{focused ? "Exit Focus" : "Focus Mode"}
         </button>
       </header>
-      {variantTabs && <nav aria-label="Build variants" className="mx-auto w-full max-w-[884px] px-3 py-1">{variantTabs}</nav>}
-      <div className="my-auto px-3 py-3">
+      {variantTabs && <nav aria-label="Build variants" className="mx-auto w-full max-w-[884px] px-3 py-0">{variantTabs}</nav>}
+      <div className="my-auto px-3 py-1">
         <Ornament />
-        <div className="armoury relative mx-auto aspect-[568/536] w-full max-w-[clamp(640px,69vh,860px)]">
+        <div className="armoury relative mx-auto aspect-[568/536] w-full max-w-[clamp(480px,56vh,720px)]">
           {slots.map(([slot, label, Icon, x, y, width, height]) => {
             const item = bySlot.get(slot);
             const title = item ? `${label} - ${item.name}` : `${label} (empty)`;
@@ -224,10 +224,10 @@ export default function EquipmentPaperdoll({ items, onSelectElement, variantTabs
                     title={isPinned(slot) ? `Unpin ${item.name}` : `Pin ${item.name} stats`}
                     aria-label={isPinned(slot) ? `Unpin ${item.name}` : `Pin ${item.name} stats`}
                     onClick={() => togglePin(slot)}
-                    className={`pin-btn absolute right-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full ${
+                    className={`pin-btn absolute right-1 top-1 z-10 flex h-8 w-8 items-center justify-center rounded-full ${
                       isPinned(slot) ? "is-pinned text-white" : "text-[#b4b4bf] opacity-0 group-hover/slot:opacity-100 focus-visible:opacity-100"
                     }`}>
-                    <PushPin size={14} weight={isPinned(slot) ? "fill" : "regular"} />
+                    <PushPin size={17} weight={isPinned(slot) ? "fill" : "regular"} />
                   </button>
                 )}
               </div>
@@ -237,45 +237,30 @@ export default function EquipmentPaperdoll({ items, onSelectElement, variantTabs
         <Ornament />
       </div>
 
-      <section aria-label="Gear details" className="mx-auto w-full max-w-[880px] shrink-0 px-5 pb-10 text-center">
-        {!pinnedItems.length && <div className="min-h-[380px]">
-          {preview ? (
-            <ItemTooltip item={preview} />
-          ) : (
-            <>
+      <section aria-label="Gear details" className="mx-auto w-full max-w-[920px] shrink-0 px-5 pb-6 text-center">
+        <div className="flex min-h-[300px] flex-wrap content-start items-start justify-center gap-3">
+          {[...pinnedItems, ...(preview ? [preview] : [])].map(item => {
+            const on = isPinned(item.slot);
+            return (
+              <div key={item.slot} className="relative w-full rounded-xl bg-white/[0.03] px-6 pb-6 pt-6 md:w-[calc(50%-6px)]">
+                {on && <button type="button" onClick={() => togglePin(item.slot)}
+                  title={on ? `Unpin ${item.name}` : `Pin ${item.name}`} aria-label={on ? `Unpin ${item.name}` : `Pin ${item.name}`}
+                  className={`pin-btn absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full ${on ? "is-pinned text-white" : "text-neutral-500"}`}>
+                  <PushPin size={18} weight={on ? "fill" : "regular"} />
+                </button>}
+                <ItemTooltip item={item} />
+              </div>
+            );
+          })}
+          {!pinnedItems.length && !preview && (
+            <div className="pt-2">
               <h3 className="font-display text-base font-semibold tracking-widest text-[#ddd4c6]">Gear Details</h3>
               <p className="mt-2 text-sm text-neutral-400">
                 Hover to inspect gear. Pin <PushPin size={13} className="inline -mt-0.5" /> an item to keep its stats on screen. Click or drag an item into chat.
               </p>
-            </>
+            </div>
           )}
-        </div>}
-        {!!pinnedItems.length && (
-          <>
-            <div aria-hidden="true" className="mx-auto mb-4 flex items-center justify-center gap-3 text-[10px] uppercase tracking-[0.24em] text-[#6f6a64]">
-              <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#3a3631]" />Pinned<span className="h-px w-16 bg-gradient-to-l from-transparent to-[#3a3631]" />
-            </div>
-            <div className="grid items-start gap-3 md:grid-cols-2">
-              {pinnedItems.map(item => (
-                <div key={item.slot} className="relative rounded-xl bg-white/[0.03] px-4 pb-5 pt-6">
-                  <button type="button" onClick={() => togglePin(item.slot)}
-                    title={`Unpin ${item.name}`} aria-label={`Unpin ${item.name}`}
-                    className="pin-btn is-pinned absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-white">
-                    <PushPin size={14} weight="fill" />
-                  </button>
-                  <ItemTooltip item={item} />
-                </div>
-              ))}
-              {/* Hovering an unpinned item previews it after the pins, so pinned cards never move. */}
-              {preview && (
-                <div className="relative rounded-xl bg-white/[0.015] px-4 pb-5 pt-6">
-                  <span className="absolute left-3 top-2 text-[10px] uppercase tracking-[0.2em] text-[#6f6a64]">Preview</span>
-                  <ItemTooltip item={preview} />
-                </div>
-              )}
-            </div>
-          </>
-        )}
+        </div>
       </section>
     </section>
   );

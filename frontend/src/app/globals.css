@@ -197,8 +197,8 @@
 .ornament {
   display: flex;
   align-items: center;
-  margin: clamp(20px, 2.5vh, 36px) auto;
-  max-width: clamp(640px, 69vh, 860px);
+  margin: clamp(8px, 1.2vh, 16px) auto;
+  max-width: clamp(480px, 56vh, 720px);
   color: #756d61;
 }
 .ornament::before, .ornament::after {
