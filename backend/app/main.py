@@ -13,6 +13,7 @@ from typing import Literal
 
 from fastapi import Request, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
@@ -75,6 +76,9 @@ app = FastAPI(
 
 app.include_router(profile.router)
 
+# Compress JSON/JS/CSS (the passive tree data drops from 1.45 MB to about 250 KB).
+# Starlette already skips event streams and images.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,

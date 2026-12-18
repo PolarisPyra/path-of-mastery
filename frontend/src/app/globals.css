@@ -281,3 +281,7 @@
 /* Pin toggle on equipment slots. */
 .workspace-bg .pin-btn { background: rgba(0,0,0,0.72); transition: opacity 150ms ease-out, color 150ms ease-out; }
 .workspace-bg .pin-btn:enabled:hover { background: rgba(0,0,0,0.85); color: #fff; }
+
+/* Passive tree controls. */
+.workspace-bg .tree-ctl { background: rgba(20,20,20,0.9); transition: background-color 150ms ease-out, color 150ms ease-out; }
+.workspace-bg .tree-ctl:enabled:hover { background: rgba(38,38,38,0.95); color: #fff; }

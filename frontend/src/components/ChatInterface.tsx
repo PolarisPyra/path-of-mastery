@@ -57,7 +57,7 @@ import EquipmentPaperdoll from "./EquipmentPaperdoll";
 import ItemPasteModal from "./ItemPasteModal";
 import MarkdownRenderer from "./MarkdownRenderer";
 import { DRAG_MIME } from "./MobalyticsPanel";
-import PassiveTreeCanvas from "./PassiveTreeCanvas";
+import PassiveTreeCanvas, { preloadPassiveTree } from "./PassiveTreeCanvas";
 import SkillsGrid from "./SkillsGrid";
 
 interface UIMessage {
@@ -356,6 +356,13 @@ export default function ChatInterface() {
   }, [sessions]);
 
   // Auto-clamp chat width when window resizes or sidebar toggles
+  // Warm the passive tree (data + sprite sheets) in the background so the tab opens instantly.
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(preloadPassiveTree, { timeout: 2000 });
+    else setTimeout(preloadPassiveTree, 500);
+  }, []);
+
   useEffect(() => {
     const clampWidth = () => {
       const maxW = computeMaxChatWidth(sidebarOpen);
@@ -1472,6 +1479,9 @@ export default function ChatInterface() {
               <PassiveTreeCanvas
                 selectedIds={activeVariant?.passives?.selected_ids || []}
                 onSelectElement={attachElement}
+                className={activeMemory.class_name}
+                ascendancy={activeMemory.ascendancy}
+                hint={activeTitle}
               />
             ) : !loadedBuild || !activeVariant ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
